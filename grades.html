@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saisie des Notes - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body { background-color: var(--off-white); }
+        .dashboard-layout { display: flex; min-height: 100vh; padding-top: 80px; }
+        .sidebar { width: 250px; background: var(--white); border-right: 1px solid var(--border-color); padding: 2rem 0; position: fixed; height: calc(100vh - 80px); overflow-y: auto; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: flex; align-items: center; padding: 1rem 2rem; color: var(--text-dark); font-weight: 500; transition: all var(--transition-fast); }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: var(--secondary-blue); color: var(--primary-blue); border-left: 4px solid var(--primary-blue); }
+        .sidebar-icon { margin-right: 1rem; font-size: 1.2rem; }
+        .main-content { flex: 1; margin-left: 250px; padding: 2rem; }
+        .admin-section { background: var(--white); padding: 2rem; border-radius: var(--radius-lg); box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 2rem; }
+        .filter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .form-control { width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+        .table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        .table th, .table td { padding: 0.75rem; text-align: center; border-bottom: 1px solid var(--border-color); }
+        .table th { background: #f8f9fa; color: #6c757d; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
+        .note-input { width: 50px; padding: 0.4rem; border: 1px solid var(--border-color); border-radius: 4px; text-align: center; }
+        .avg-display { font-weight: 700; color: var(--primary-blue); }
+        .comment-input { width: 100%; padding: 0.4rem; border: 1px solid var(--border-color); border-radius: 4px; }
+        .logout-btn { background: transparent; color: #dc3545; border: 1px solid #dc3545; }
+        .btn-save { padding: 0.4rem 0.8rem; background: var(--primary-blue); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
+            <a href="index.html" class="logo">
+                <div class="logo-icon" style="background: var(--primary-blue);">E</div> EduPortal
+            </a>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span id="navInfo" style="font-weight: 500;">Enseignant</span>
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers" style="display: none;"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students" style="display: none;"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects" style="display: none;"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-grades"><a href="grades.html" class="active"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-settings" style="display: none;"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="admin-section">
+                <h2 style="font-size: 1.3rem; margin-bottom: 1.5rem;">Gestion des Notes</h2>
+                
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label>Classe</label>
+                        <select id="filterClass" class="form-control">
+                            <option value="" disabled selected>Chargement...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Matière</label>
+                        <select id="filterSubject" class="form-control"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Trimestre</label>
+                        <select id="filterTrimester" class="form-control">
+                            <option value="1">Trimestre 1</option>
+                            <option value="2">Trimestre 2</option>
+                            <option value="3">Trimestre 3</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end; margin-bottom: 1rem;">
+                    <button class="btn btn-primary" onclick="window.saveAllGrades()" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span>💾</span> Sauvegarder la saisie
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: left;">Élève</th>
+                                <th>Classe</th>
+                                <th>D1</th>
+                                <th>D2</th>
+                                <th>D3</th>
+                                <th>D4</th>
+                                <th>D5</th>
+                                <th>Moyenne</th>
+                                <th>Appréciation</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gradesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const session = window.checkSession(['teacher']); // Only teachers allowed for grades entry
+            if (!session) return;
+            const { userRole, currentName } = session;
+            
+            document.getElementById('navInfo').textContent = `${currentName} - Professeur`;
+
+            if (userRole === 'teacher') {
+                if (document.getElementById('menu-grades')) document.getElementById('menu-grades').style.display = 'block';
+                // Everything else is hidden by default
+            }
+
+            // Populate class filter from system configuration
+            const schoolClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+            const filterClass = document.getElementById('filterClass');
+            if (filterClass) {
+                filterClass.innerHTML = '';
+                schoolClasses.forEach(cls => {
+                    const opt = document.createElement('option');
+                    opt.value = cls;
+                    opt.textContent = cls;
+                    filterClass.appendChild(opt);
+                });
+            }
+
+            const subjectSelect = document.getElementById('filterSubject');
+            let subjects = [];
+            try { subjects = JSON.parse(sessionStorage.getItem('teacher_subjects') || "[]"); } catch(e) {}
+            subjects.forEach(sub => {
+                const opt = document.createElement('option'); opt.value = sub; opt.textContent = sub;
+                subjectSelect.appendChild(opt);
+            });
+
+            const API_URL = '/api/students';
+            let studentsList = [];
+
+            async function fetchStudents() {
+                try {
+                    const response = await fetch(API_URL);
+                    studentsList = await response.json();
+                    renderGrades();
+                } catch (err) { console.error(err); }
+            }
+
+            window.calculateAverage = function(rowId) {
+                const notes = [];
+                for(let i=1; i<=5; i++) {
+                    const val = document.getElementById(`d${i}-${rowId}`).value;
+                    if(val !== "") notes.push(parseFloat(val));
+                }
+                
+                let avgText = "-";
+                let commentText = "";
+                
+                if (notes.length > 0) {
+                    const avg = notes.reduce((a, b) => a + b, 0) / notes.length;
+                    avgText = avg.toFixed(2);
+                    
+                    if (avg >= 18) {
+                        commentText = "Excellent";
+                    } else if (avg >= 16) {
+                        commentText = "Très Bien";
+                    } else if (avg >= 14) {
+                        commentText = "Bien";
+                    } else if (avg >= 12) {
+                        commentText = "Assez Bien";
+                    } else if (avg >= 10) {
+                        commentText = "Passable";
+                    } else if (avg >= 8) {
+                        commentText = "Insuffisant";
+                    } else {
+                        commentText = "Très insuffisant";
+                    }
+                }
+                
+                document.getElementById(`avg-${rowId}`).textContent = avgText;
+                
+                // Only auto-fill if the user hasn't manually entered a custom comment, or overwrite it simply
+                const comInput = document.getElementById(`com-${rowId}`);
+                comInput.value = commentText;
+                
+                return avgText;
+            }
+
+            function renderGrades() {
+                const tbody = document.getElementById('gradesTableBody');
+                const selectedClass = document.getElementById('filterClass').value;
+                const selectedSubject = subjectSelect.value;
+                const selectedTrimester = document.getElementById('filterTrimester').value;
+
+                tbody.innerHTML = '';
+                const filtered = studentsList.filter(s => s.class === selectedClass);
+
+                filtered.forEach(student => {
+                    const g = student.grades.find(gr => gr.subject === selectedSubject && gr.trimester === parseInt(selectedTrimester)) || {};
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="text-align: left;"><strong>${student.name}</strong></td>
+                        <td>${student.class}</td>
+                        <td><input type="number" class="note-input" id="d1-${student._id}" value="${g.d1 ?? ''}" oninput="window.calculateAverage('${student._id}')"></td>
+                        <td><input type="number" class="note-input" id="d2-${student._id}" value="${g.d2 ?? ''}" oninput="window.calculateAverage('${student._id}')"></td>
+                        <td><input type="number" class="note-input" id="d3-${student._id}" value="${g.d3 ?? ''}" oninput="window.calculateAverage('${student._id}')"></td>
+                        <td><input type="number" class="note-input" id="d4-${student._id}" value="${g.d4 ?? ''}" oninput="window.calculateAverage('${student._id}')"></td>
+                        <td><input type="number" class="note-input" id="d5-${student._id}" value="${g.d5 ?? ''}" oninput="window.calculateAverage('${student._id}')"></td>
+                        <td class="avg-display" id="avg-${student._id}">${g.average ?? "-"}</td>
+                        <td><input type="text" class="comment-input" id="com-${student._id}" value="${g.comment || ''}" placeholder="RAS"></td>
+                        <td><button class="btn-save" onclick="saveGrade('${student._id}')">OK</button></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            window.saveGrade = async function(id, silent = false) {
+                const data = {
+                    subject: subjectSelect.value,
+                    trimester: document.getElementById('filterTrimester').value,
+                    d1: document.getElementById(`d1-${id}`).value || null,
+                    d2: document.getElementById(`d2-${id}`).value || null,
+                    d3: document.getElementById(`d3-${id}`).value || null,
+                    d4: document.getElementById(`d4-${id}`).value || null,
+                    d5: document.getElementById(`d5-${id}`).value || null,
+                    average: document.getElementById(`avg-${id}`).textContent === "-" ? null : document.getElementById(`avg-${id}`).textContent,
+                    comment: document.getElementById(`com-${id}`).value,
+                    teacherId: sessionStorage.getItem('current_logged_in_teacher_id') || null
+                };
+
+                try {
+                    await fetch(`${API_URL}/${id}/grade`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(data)
+                    });
+                    if (!silent) alert("Notes de cet élève enregistrées avec succès !");
+                } catch (err) { 
+                    if (!silent) alert("Erreur lors de l'enregistrement.");
+                    throw err;
+                }
+            };
+            
+            window.saveAllGrades = async function() {
+                const selectedClass = document.getElementById('filterClass').value;
+                if (!selectedClass) return alert("Veuillez sélectionner une classe d d'abord.");
+                
+                const filtered = studentsList.filter(s => s.class === selectedClass);
+                if (filtered.length === 0) return alert("Aucun élève dans cette classe à sauvegarder.");
+                
+                const btn = event.currentTarget;
+                const originalText = btn.innerHTML;
+                btn.innerHTML = "<span>⏳</span> Sauvegarde en cours...";
+                btn.disabled = true;
+                
+                try {
+                    // Save concurrently for performance
+                    const promises = filtered.map(student => window.saveGrade(student._id, true));
+                    await Promise.all(promises);
+                    alert("Toute la saisie de la classe a été sauvegardée avec succès !");
+                } catch (err) {
+                    alert("Une ou plusieurs erreurs sont survenues lors de la sauvegarde globale.");
+                    console.error(err);
+                } finally {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            };
+
+            [document.getElementById('filterClass'), subjectSelect, document.getElementById('filterTrimester')].forEach(el => {
+                el.addEventListener('change', fetchStudents);
+            });
+
+            fetchStudents();
+        });
+    </script>
+</body>
+</html>

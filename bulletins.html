@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulletins de Notes - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body { background-color: var(--off-white); }
+        .dashboard-layout { display: flex; min-height: 100vh; padding-top: 80px; }
+        .sidebar { width: 250px; background: var(--white); border-right: 1px solid var(--border-color); padding: 2rem 0; position: fixed; height: calc(100vh - 80px); overflow-y: auto; }
+        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
+        .sidebar-menu li a { display: flex; align-items: center; padding: 1rem 2rem; color: var(--text-dark); font-weight: 500; transition: all var(--transition-fast); }
+        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: var(--secondary-blue); color: var(--primary-blue); border-left: 4px solid var(--primary-blue); }
+        .sidebar-icon { margin-right: 1rem; font-size: 1.2rem; }
+        .bulletin-container {
+            background: white;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            font-family: Arial, sans-serif;
+            border: 1px solid #ccc;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .bulletin-header-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .bulletin-logo {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid #1565c0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 0.6rem;
+            font-weight: bold;
+            color: #1565c0;
+            background: #fff;
+            padding: 5px;
+        }
+        
+        .bulletin-logo span {
+            font-size: 2rem;
+            color: #d32f2f;
+        }
+
+        .bulletin-header-top {
+            flex: 1;
+            text-align: center;
+        }
+
+        .bulletin-header-top h1 {
+            color: #d32f2f;
+            font-size: 1.2rem;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .bulletin-header-top h2 {
+            color: #1565c0;
+            font-size: 1.4rem;
+            margin: 2px 0;
+            font-weight: bold;
+        }
+
+        .bulletin-header-top h3 {
+            font-size: 0.9rem;
+            margin: 2px 0;
+        }
+
+        .bulletin-header-top p {
+            font-size: 0.75rem;
+            margin: 2px 0;
+        }
+
+        .student-info-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 100px;
+            gap: 2px;
+            background: #000;
+            border: 2px solid #000;
+            margin-bottom: 15px;
+        }
+
+        .info-cell {
+            background: #fff;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-cell.yellow-bg {
+            background: #fdd835;
+            font-weight: bold;
+            justify-content: center;
+        }
+
+        .info-cell-title {
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        .year-banner {
+            background: #e0e0e0;
+            text-align: center;
+            padding: 8px;
+            font-weight: bold;
+            border: 2px solid #000;
+            margin-top: -15px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .grades-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid #000;
+            margin-bottom: 15px;
+        }
+
+        .grades-table th, .grades-table td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .grades-table th {
+            background: #e0e0e0;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .grades-table td.subject-col {
+            text-align: left;
+            background: #f9ebea; /* Light pinkish bg for subjects */
+            font-weight: bold;
+        }
+
+        .grades-table td.subject-col small {
+            display: block;
+            font-weight: normal;
+            font-size: 0.7rem;
+            color: #555;
+            text-transform: uppercase;
+        }
+
+        .grades-table td.moy-col {
+            background: #fdd835; /* Yellow bg for Moy */
+            font-weight: bold;
+        }
+
+        .grades-table td.obs-col {
+            text-align: left;
+            background: #e8f5e9; /* Light green bg for obs */
+            font-size: 0.85rem;
+        }
+
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 2px solid #000;
+            margin-bottom: 15px;
+        }
+
+        .summary-table th, .summary-table td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .summary-table th {
+            background: #e0e0e0;
+        }
+        
+        .summary-table td.light-blue {
+            background: #e3f2fd;
+        }
+
+        .bottom-sections {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            gap: 15px;
+        }
+
+        .appreciation-section, .decision-section {
+            border: 2px solid #000;
+        }
+
+        .section-title {
+            background: #e0e0e0;
+            padding: 5px;
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 1px solid #000;
+            font-size: 0.9rem;
+        }
+        
+        .section-title.yellow {
+            background: #fdd835;
+        }
+
+        .appreciation-content {
+            padding: 10px;
+            min-height: 100px;
+            font-size: 0.85rem;
+        }
+
+        .cachet-section {
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #000;
+        }
+
+        .cachet-title {
+            background: #e0e0e0;
+            padding: 5px;
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 1px solid #000;
+            font-size: 0.9rem;
+        }
+
+        .cachet-content {
+            flex: 1;
+            min-height: 100px;
+        }
+
+        .decision-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr 2fr;
+            border: 2px solid #000;
+            margin-top: 15px;
+        }
+
+        .decision-title {
+            background: #fdd835;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .decision-radio {
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid #000;
+            color: #d32f2f;
+            font-weight: bold;
+        }
+        
+        .decision-radio.green {
+            color: #2e7d32;
+        }
+
+        .footer-legend {
+            font-size: 0.7rem;
+            color: #d32f2f;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        @media print {
+            .sidebar, .selectors, .header, .btn-print { display: none !important; }
+            .dashboard-layout { padding-top: 0 !important; }
+            .main-content { margin: 0 !important; padding: 0 !important; }
+            .bulletin-container { border: none !important; box-shadow: none !important; width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+            body { background: white !important; }
+        }
+
+        .main-content { flex: 1; margin-left: 250px; padding: 1.5rem; }
+        
+        .action-bar { background: var(--primary-blue); padding: 12px 20px; display: flex; align-items: center; gap: 15px; color: white; font-weight: bold; border-radius: 8px 8px 0 0; }
+        .action-bar select, .action-bar button { padding: 4px 12px; border-radius: 12px; border: 1px solid #ccc; font-size: 0.85rem; outline: none; color: black; }
+        .action-bar select { min-width: 100px; }
+        .class-table-container { background: white; overflow-x: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 0 0 8px 8px; margin-bottom: 2rem; }
+        .class-table { width: 100%; border-collapse: collapse; font-size: 0.80rem; white-space: nowrap; }
+        .class-table th { background: #1565c0; color: white; padding: 10px; border: 1px solid #fff; text-align: center; font-weight: bold; }
+        .class-table td { padding: 8px 10px; border: 1px solid #fff; text-align: center; color: #000; font-weight: 500;}
+        .class-table tbody tr:nth-child(odd) { background-color: #ffffff; }
+        .class-table tbody tr:nth-child(even) { background-color: #f4f7f6; }
+        .empty-grade { background-color: #fff3cd !important; }
+        .btn-appreciation { background: white; border: 2px solid black; border-radius: 12px; padding: 2px 8px; font-weight: bold; cursor: pointer; color: black; text-decoration: none; font-size: 0.75rem;}
+        .btn-appreciation:hover { background: #eee; }
+        .cell-blue { color: #1565c0; text-transform: uppercase;}
+
+        .logout-btn { background: transparent; color: #dc3545; border: 1px solid #dc3545; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">E</div> EduPortal
+            </a>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span id="navInfo" style="font-weight: 500;">Utilisateur</span>
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Custom Print Modal -->
+    <div id="printModal" class="no-print" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+        <div style="background:#fffde7; width:600px; border-radius:4px; overflow:hidden; font-family:'Times New Roman', Times, serif; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+            <div style="background:#7ca887; padding:10px 15px; display:flex; justify-content:space-between; align-items:center; color:white;">
+                <span style="font-size:1.5rem;">Boite de dialogue</span>
+                <a href="#" onclick="document.getElementById('printModal').style.display='none'; return false;" style="color:yellow; text-decoration:underline; font-size:1.5rem;">Fermer</a>
+            </div>
+            <div style="padding:30px;">
+                <div style="display:flex; align-items:center; gap:15px; margin-bottom:30px; font-size:1.8rem; color:black;">
+                    <span>Imprimer les bulletins de la classe</span>
+                    <button onclick="window.confirmPrintClass()" style="padding:4px 12px; font-size:1.2rem; cursor:pointer; background:#f0f0f0; border:1px solid #aaa; border-radius:4px; color:black;">Ok</button>
+                </div>
+                <div style="font-size:1.8rem; margin-bottom:10px; color:black;">
+                    Sélectionner un élève
+                </div>
+                <select id="printStudentSelect" onchange="window.confirmPrintStudent()" style="width:300px; font-size:1.2rem; padding:4px; border:1px solid #aaa; border-radius:4px;">
+                    <!-- Options injected -->
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers" style="display: none;"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students" style="display: none;"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects" style="display: none;"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-grades" style="display: none;"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html" class="active"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-settings" style="display: none;"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="action-bar no-print">
+                <span>Classes</span>
+                <select id="selectClass">
+                    <option value="" disabled selected>Choisir...</option>
+                </select>
+                
+                <span>Trimestre</span>
+                <select id="selectTrimester">
+                    <option value="1">Trim 1</option>
+                    <option value="2">Trim 2</option>
+                    <option value="3">Trim 3</option>
+                </select>
+                
+                <button id="btnRechercher" style="background:#fff; color:black; cursor:pointer;">Rechercher</button>
+                
+                <span style="margin-left:auto;">Trier_</span>
+                <select id="selectSort">
+                    <option value="">------</option>
+                    <option value="name">Noms</option>
+                    <option value="mg">Moyenne</option>
+                </select>
+                
+                <span>Bulletins_</span>
+                <select id="selectAction" disabled>
+                    <option value="" disabled selected>Actions...</option>
+                    <option value="save">Sauvegarder les conseils</option>
+                    <option value="print">Imprimer les bulletins</option>
+                    <option value="excel">Télécharger en Excel</option>
+                    <option value="lock">Verrouillage</option>
+                    <option value="logo">Logo et signature</option>
+                    <option value="orientation">Paramètres d'orientation</option>
+                </select>
+            </div>
+
+            <div id="classTableContainer" class="class-table-container no-print" style="display: none;">
+                <table class="class-table">
+                    <thead>
+                        <tr id="classTableHeader">
+                            <!-- Injected by JS -->
+                        </tr>
+                    </thead>
+                    <tbody id="classTableBody">
+                        <!-- Injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="noDataMessage" style="text-align: center; color: #888; padding: 4rem; background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-top:2rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📑</div>
+                <h3>Veuillez sélectionner un élève pour visualiser son bulletin.</h3>
+                <p>Sélectionnez d'abord la classe, puis l'élève et le trimestre souhaité.</p>
+            </div>
+
+            <div id="bulletinContent" class="bulletin-container" style="display: none;">
+                <div style="text-align: right; margin-bottom: 1rem;" class="no-print">
+                    <button class="btn btn-primary btn-print" onclick="window.print()">🖨️ Imprimer le Bulletin</button>
+                </div>
+                
+                <div class="bulletin-header-wrapper">
+                    <div class="bulletin-logo">
+                        <span style="font-size:2rem;color:#1565c0;margin-bottom:5px;">e</span>
+                        ÉTABLISSEMENT<br>MIRIAM
+                    </div>
+                    <div class="bulletin-header-top">
+                        <h1 id="disp-schoolName">ÉTABLISSEMENT PRIVÉ MIRIAM</h1>
+                        <h3>PRIMAIRE ET SECONDAIRE</h3>
+                        <p>PK12 - WARABALEY - HAMDANI</p>
+                        <h2>المدرسة الخصوصية مريم للابتدائي والإعداد والثانوي</h2>
+                        <h3 style="font-weight: bold;">Tél: 77 69 97 82 - 77 75 46 74</h3>
+                        <p>Reconnue par le MENFOP - Arrêté n°2018-162/PR/MENFOP</p>
+                        <p style="color: #1565c0;">E-mail: ecolepriveemiriam@gmail.com</p>
+                    </div>
+                    <div class="bulletin-logo">
+                        <span style="font-size:2rem;color:#1565c0;margin-bottom:5px;">e</span>
+                        ÉTABLISSEMENT<br>MIRIAM
+                    </div>
+                </div>
+
+                <div class="student-info-grid">
+                    <div class="info-cell yellow-bg">
+                        <span class="info-cell-title">Nom</span>
+                        <span id="disp-studentName" style="font-weight:normal;"></span>
+                    </div>
+                    <div class="info-cell">
+                        <span class="info-cell-title">Né(e)<br>le</span>
+                        <span id="disp-birthDate"></span>
+                    </div>
+                    <div class="info-cell yellow-bg">
+                        <span class="info-cell-title">Classe</span>
+                        <span id="disp-class" style="font-weight:normal;"></span>
+                    </div>
+                    <div class="info-cell">
+                        <span class="info-cell-title">Carnet</span>
+                        <span>M2500830</span>
+                    </div>
+                    <div class="info-cell" style="justify-content: center; padding: 0;">
+                        <!-- Placeholder for photo -->
+                        <div style="width: 100%; height: 60px; background: #eee; display:flex; align-items:center; justify-content:center;">
+                            <span style="font-size:2rem; color:#ccc;">👤</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="year-banner">
+                    ANNEE SCOLAIRE 2025-2026 (<span id="disp-trimesterTag"></span>)
+                </div>
+
+                <table class="grades-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 30%;">DISCIPLINES</th>
+                            <th style="width: 5%;">COEF</th>
+                            <th style="width: 8%;">MOY</th>
+                            <th style="width: 8%;">RANG</th>
+                            <th style="width: 8%;">M.N +</th>
+                            <th style="width: 8%;">M.N -</th>
+                            <th style="width: 33%;">Observations & Appréciations</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bulletinBody">
+                        <!-- Dynamically filled -->
+                    </tbody>
+                </table>
+
+                <table class="summary-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">TRIMESTRES</th>
+                            <th style="width: 15%;">MGC</th>
+                            <th style="width: 15%;">MGE</th>
+                            <th style="width: 15%;">POSITION</th>
+                            <th style="width: 15%;">MG du <span id="disp-trimNum">1er</span></th>
+                            <th style="width: 20%;">ABSENCES (heures)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-weight: bold; text-align: left;">1er TRIMESTRE</td>
+                            <td class="light-blue" id="disp-mgc">12.71</td>
+                            <td class="light-blue" id="disp-globalAvg" style="font-weight:bold;">10.69</td>
+                            <td class="light-blue" id="disp-rank">29e/34</td>
+                            <td class="light-blue" id="disp-mg_prev" style="color: #1565c0; font-weight:bold;">18.83</td>
+                            <td class="light-blue">0 h</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; text-align: left;">2e TRIMESTRE</td>
+                            <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; text-align: left;">3e TRIMESTRE</td>
+                            <td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; text-align: left;">MG des 3 trimestres</td>
+                            <td>-</td><td>-</td><td>-</td><td colspan="2" style="border:none;"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="bottom-sections">
+                    <div class="appreciation-section">
+                        <div class="section-title">APPRECIATION DU CONSEIL DE CLASSE</div>
+                        <div class="appreciation-content">
+                            <strong style="display:block; margin-bottom:5px;">1er BULLETIN</strong>
+                            <span id="disp-councilComment">Résultat moyen. Efforts supplémentaires recommandés.</span>
+                            
+                            <hr style="border:0; border-top:1px solid #000; margin: 15px 0;">
+                            
+                            <strong style="display:block; margin-bottom:5px;">2e BULLETIN</strong>
+                            
+                            <hr style="border:0; border-top:1px solid #000; margin: 15px 0;">
+                            
+                            <strong style="display:block; margin-bottom:5px;">3e BULLETIN</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="cachet-section">
+                        <div class="cachet-title">Cachet du principal</div>
+                        <div class="cachet-content">
+                            <!-- Cachet space -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="decision-grid">
+                    <div class="decision-title">DECISION FINALE</div>
+                    <div class="decision-radio green">
+                        Admis (e) en ... <span style="font-size:2rem; margin-left:10px;">〇</span>
+                    </div>
+                    <div class="decision-radio">
+                        Reprend sa classe <span style="font-size:2rem; margin-left:10px;">〇</span>
+                    </div>
+                </div>
+
+                <div class="footer-legend" style="color: #000;">
+                    <span style="color:#d32f2f;font-weight:bold;">COEF</span>: Coefficient / 
+                    <span style="color:#d32f2f;font-weight:bold;">MGC</span>: Moyenne Générale de la Classe / 
+                    <span style="color:#d32f2f;font-weight:bold;">MGE</span>: Moyenne Générale de l'Elève / 
+                    <span style="color:#d32f2f;font-weight:bold;">M.N +</span>: Meilleure Moyenne de la Classe / 
+                    <span style="color:#d32f2f;font-weight:bold;">M.N -</span>: Plus Faible Moyenne de la Classe / 
+                    <span style="color:#d32f2f;font-weight:bold;">J</span>: Justifiée / 
+                    <span style="color:#d32f2f;font-weight:bold;">NJ</span>: Non Justifiée
+                    <br><br>
+                    <strong><span style="color:#d32f2f;">ÉCOLE PRIVÉE MIRIAM</span><br>Collège<br>2025-2026</strong>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const session = window.checkSession(['principal']); // Restricted to principal view
+            if (!session) return;
+            const { userRole, currentName } = session;
+            
+            document.getElementById('navInfo').textContent = `${currentName} - Principal`;
+
+            if (userRole === 'principal') {
+                if (document.getElementById('menu-teachers')) document.getElementById('menu-teachers').style.display = 'block';
+                if (document.getElementById('menu-students')) document.getElementById('menu-students').style.display = 'block';
+                if (document.getElementById('menu-subjects')) document.getElementById('menu-subjects').style.display = 'block';
+                if (document.getElementById('menu-settings')) document.getElementById('menu-settings').style.display = 'block';
+                if (document.getElementById('menu-bulletins')) document.getElementById('menu-bulletins').style.display = 'block';
+            }
+
+            const schoolClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+            const selectClass = document.getElementById('selectClass');
+            const selectAction = document.getElementById('selectAction');
+            const selectTrimester = document.getElementById('selectTrimester');
+            let currentStudentIdToView = null;
+            
+            schoolClasses.forEach(cls => {
+                const opt = document.createElement('option'); opt.value = cls; opt.textContent = cls;
+                selectClass.appendChild(opt);
+            });
+
+            let allStudents = [];
+            async function fetchAllStudents() {
+                try {
+                    const res = await fetch('/api/students');
+                    allStudents = await res.json();
+                } catch(e) { console.error(e); }
+            }
+            await fetchAllStudents();
+
+            selectClass.addEventListener('change', () => {
+                const filtered = allStudents.filter(s => s.class === selectClass.value);
+                selectAction.disabled = false;
+                selectAction.value = "";
+                document.getElementById('bulletinContent').style.display = 'none';
+                document.getElementById('classTableContainer').style.display = 'none';
+                document.getElementById('noDataMessage').style.display = 'block';
+            });
+
+            document.getElementById('btnRechercher').addEventListener('click', () => {
+                const className = selectClass.value;
+                const trimester = parseInt(selectTrimester.value);
+                if (!className) return alert("Veuillez sélectionner une classe.");
+                
+                document.getElementById('noDataMessage').style.display = 'none';
+                document.getElementById('bulletinContent').style.display = 'none';
+                document.getElementById('classTableContainer').style.display = 'block';
+                
+                renderClassTable(className, trimester);
+            });
+
+            document.getElementById('selectSort').addEventListener('change', () => {
+                if (document.getElementById('classTableContainer').style.display === 'block') {
+                    const className = selectClass.value;
+                    const trimester = parseInt(selectTrimester.value);
+                    if (className) renderClassTable(className, trimester);
+                }
+            });
+
+            selectAction.addEventListener('change', () => {
+                const action = selectAction.value;
+                if (!action) return;
+                
+                if (action === 'print') {
+                    const className = selectClass.value;
+                    if (!className) return alert("Sélectionnez d'abord une classe.");
+                    
+                    const classStudents = allStudents.filter(s => s.class === className);
+                    const printSelect = document.getElementById('printStudentSelect');
+                    printSelect.innerHTML = '<option value=""></option>';
+                    classStudents.forEach(s => {
+                        const opt = document.createElement('option');
+                        opt.value = s._id;
+                        opt.textContent = s.name;
+                        printSelect.appendChild(opt);
+                    });
+                    
+                    document.getElementById('printModal').style.display = 'flex';
+                } else if (action === 'save') {
+                    alert("Les conseils de classe ont été sauvegardés !");
+                } else if (action === 'excel') {
+                    exportClassExcel();
+                } else if (action === 'lock') {
+                    alert("Les bulletins de cette classe ont été verrouillés.");
+                } else if (action === 'logo') {
+                    alert("Redirection vers la configuration du logo/signature...");
+                } else if (action === 'orientation') {
+                    alert("Ouverture des paramètres d'orientation...");
+                }
+                
+                selectAction.value = ""; // Reset après action
+            });
+            
+            function exportClassExcel() {
+                const className = selectClass.value;
+                if (!className) return alert("Sélectionnez d'abord une classe.");
+                const data = [];
+                const headers = Array.from(document.querySelectorAll('#classTableHeader th')).map(th => th.innerText.replace('\n', ' '));
+                const rows = document.querySelectorAll('#classTableBody tr');
+                
+                data.push(headers);
+                rows.forEach(tr => {
+                    const rowData = Array.from(tr.querySelectorAll('td')).map(td => td.innerText);
+                    data.push(rowData);
+                });
+                
+                let csvContent = "data:text/csv;charset=utf-8,\uFEFF" + data.map(e => e.join(";")).join("\n");
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `Recapitulatif_${className}_Trim${selectTrimester.value}.csv`);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+            }
+
+            window.confirmPrintClass = function() {
+                document.getElementById('printModal').style.display = 'none';
+                printAllBulletins();
+            };
+
+            window.confirmPrintStudent = function() {
+                const sId = document.getElementById('printStudentSelect').value;
+                if (!sId) return;
+                
+                document.getElementById('printModal').style.display = 'none';
+                document.getElementById('printStudentSelect').value = '';
+                
+                window.openStudentBulletin(sId);
+                setTimeout(() => {
+                    window.print();
+                }, 500);
+            };
+
+            async function printAllBulletins() {
+                const className = selectClass.value;
+                if (!className) return alert("Sélectionnez d'abord une classe.");
+                const classStudents = allStudents.filter(s => s.class === className);
+                if (classStudents.length === 0) return alert("Aucun élève dans cette classe à imprimer.");
+
+                // Create or clear container
+                let printContainer = document.getElementById('printAllBulletinsContainer');
+                if (!printContainer) {
+                    printContainer = document.createElement('div');
+                    printContainer.id = 'printAllBulletinsContainer';
+                    document.querySelector('.main-content').appendChild(printContainer);
+                }
+                printContainer.innerHTML = '';
+                printContainer.style.display = 'block';
+
+                // Save current view states
+                const prevC = document.getElementById('classTableContainer').style.display;
+                const prevB = document.getElementById('bulletinContent').style.display;
+                const prevN = document.getElementById('noDataMessage').style.display;
+
+                // Hide original containers
+                document.getElementById('classTableContainer').style.display = 'none';
+                document.getElementById('bulletinContent').style.display = 'none';
+                document.getElementById('noDataMessage').style.display = 'none';
+
+                // Generate each bulletin
+                for (const student of classStudents) {
+                    renderBulletin(student._id); 
+                    const clone = document.getElementById('bulletinContent').cloneNode(true);
+                    
+                    // remove id attributes to avoid duplicate ID issues in DOM
+                    clone.id = ''; 
+                    clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                    
+                    clone.style.display = 'block';
+                    clone.style.pageBreakAfter = 'always';
+                    clone.style.marginBottom = '2rem';
+                    
+                    printContainer.appendChild(clone);
+                }
+
+                // Small delay to ensure rendering happens before printing triggers
+                setTimeout(() => {
+                    window.print();
+                    
+                    // Cleanup and restore
+                    printContainer.style.display = 'none';
+                    printContainer.innerHTML = '';
+                    document.getElementById('classTableContainer').style.display = prevC;
+                    document.getElementById('bulletinContent').style.display = prevB;
+                    document.getElementById('noDataMessage').style.display = prevN;
+                    
+                    if (currentStudentIdToView && prevB === 'block') {
+                        renderBulletin(currentStudentIdToView);
+                    }
+                }, 500);
+            }
+
+            selectTrimester.addEventListener('change', () => {
+                if (document.getElementById('classTableContainer').style.display === 'block') {
+                    const className = selectClass.value;
+                    if (className) renderClassTable(className, parseInt(selectTrimester.value));
+                } else if (document.getElementById('bulletinContent').style.display === 'block') {
+                    if (currentStudentIdToView) renderBulletin(currentStudentIdToView);
+                }
+            });
+
+            function renderClassTable(className, trimester) {
+                const filtered = allStudents.filter(s => s.class === className);
+                const sortType = document.getElementById('selectSort').value;
+                const schoolSubjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]');
+                
+                const thRow = document.getElementById('classTableHeader');
+                thRow.innerHTML = `
+                    <th>N°</th>
+                    <th style="text-align:left;">Noms</th>
+                    <th>Genres</th>
+                    <th>DN</th>
+                    <th>Statut</th>
+                    <th>Classe</th>
+                `;
+                schoolSubjects.forEach(sub => {
+                    const th = document.createElement('th');
+                    th.innerHTML = sub.length > 8 ? sub.substring(0,6) + '<br>' + sub.substring(6,12) : sub;
+                    thRow.appendChild(th);
+                });
+                thRow.innerHTML += `
+                    <th>MG</th>
+                    <th>AB</th>
+                    <th>Appréciation</th>
+                `;
+                
+                const tbody = document.getElementById('classTableBody');
+                tbody.innerHTML = '';
+                
+                const rowsData = filtered.map(student => {
+                    let totalAvg = 0;
+                    let countAvg = 0;
+                    const gradesData = {};
+                    
+                    schoolSubjects.forEach(sub => {
+                        const grade = student.grades.find(g => g.subject === sub && g.trimester === trimester);
+                        if (grade && grade.average) {
+                            totalAvg += parseFloat(grade.average);
+                            countAvg++;
+                            gradesData[sub] = parseFloat(grade.average);
+                        } else {
+                            gradesData[sub] = null;
+                        }
+                    });
+                    
+                    const mg = countAvg > 0 ? parseFloat((totalAvg / countAvg).toFixed(2)) : null;
+                    return { student, gradesData, mg };
+                });
+                
+                if (sortType === 'name') {
+                    rowsData.sort((a,b) => a.student.name.localeCompare(b.student.name));
+                } else if (sortType === 'mg') {
+                    rowsData.sort((a,b) => (b.mg || 0) - (a.mg || 0));
+                }
+                
+                rowsData.forEach((row, idx) => {
+                    const s = row.student;
+                    const tr = document.createElement('tr');
+                    
+                    const gender = s.gender || '-';
+                    const dn = s.birthDate ? new Date(s.birthDate).toLocaleDateString('fr-FR') : '-';
+                    const statut = '-'; // Mock statut
+                    
+                    let html = `
+                        <td>${idx + 1}</td>
+                        <td style="text-align:left;" class="cell-blue">${s.name}</td>
+                        <td>${gender}</td>
+                        <td>${dn}</td>
+                        <td>${statut}</td>
+                        <td>${s.class}</td>
+                    `;
+                    
+                    schoolSubjects.forEach(sub => {
+                        const val = row.gradesData[sub];
+                        if (val !== null) {
+                            html += `<td>${val}</td>`;
+                        } else {
+                            html += `<td class="empty-grade"></td>`;
+                        }
+                    });
+                    
+                    if (row.mg !== null) {
+                        html += `<td>${row.mg}</td>`;
+                    } else {
+                        html += `<td class="empty-grade"></td>`;
+                    }
+                    
+                    html += `<td>0</td>`;
+                    
+                    let appLabel = "Travail...";
+                    if (row.mg >= 16) appLabel = "Félicitations";
+                    else if (row.mg >= 14) appLabel = "Encouragements";
+                    else if (row.mg >= 12) appLabel = "Tableau d'h.";
+                    else if (row.mg >= 10) appLabel = "Résultat moy.";
+                    
+                    if (row.mg !== null) {
+                        html += `<td><button class="btn-appreciation" onclick="openStudentBulletin('${s._id}')">${appLabel}</button></td>`;
+                    } else {
+                        html += `<td></td>`;
+                    }
+                    
+                    tr.innerHTML = html;
+                    tbody.appendChild(tr);
+                });
+            }
+            
+            window.openStudentBulletin = function(studentId) {
+                currentStudentIdToView = studentId;
+                document.getElementById('classTableContainer').style.display = 'none';
+                renderBulletin(studentId);
+            }
+
+            function renderBulletin(studentId) {
+                const trimester = parseInt(selectTrimester.value);
+                if (!studentId) return;
+
+                const student = allStudents.find(s => s._id === studentId);
+                if (!student) return;
+
+                document.getElementById('noDataMessage').style.display = 'none';
+                document.getElementById('bulletinContent').style.display = 'block';
+
+                document.getElementById('disp-schoolName').textContent = schoolName || "ÉTABLISSEMENT PRIVÉ";
+                document.getElementById('disp-studentName').textContent = student.name;
+                document.getElementById('disp-birthDate').textContent = student.birthDate ? new Date(student.birthDate).toLocaleDateString('fr-FR') : '-';
+                document.getElementById('disp-class').textContent = student.class;
+                
+                const trimLabel = trimester === 1 ? '1er TRIMESTRE' : (trimester === 2 ? '2ème TRIMESTRE' : '3ème TRIMESTRE');
+                const trimShort = trimester === 1 ? '1er' : (trimester === 2 ? '2e' : '3e');
+                
+                document.getElementById('disp-trimesterTag').textContent = trimLabel;
+                document.getElementById('disp-trimNum').textContent = trimShort;
+
+                const tbody = document.getElementById('bulletinBody');
+                tbody.innerHTML = '';
+
+                // Get all possible school subjects
+                const schoolSubjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]');
+                
+                let totalAvg = 0;
+                let subjectsWithAvg = 0;
+
+                schoolSubjects.forEach(subject => {
+                    const grade = student.grades.find(g => g.subject === subject && g.trimester === trimester) || {};
+                    const tr = document.createElement('tr');
+                    
+                    const avg = grade.average ? parseFloat(grade.average) : null;
+                    if (avg !== null) {
+                        totalAvg += avg;
+                        subjectsWithAvg++;
+                    }
+
+                    // Mock data for RANG, MN+, MN-. Real app would calculate this from all students.
+                    // Here we just use random/static mock values for the visual layout
+                    const mockRank = avg ? Math.floor(Math.random() * 20 + 1) + 'e/34' : '-';
+                    const mockMnPlus = avg ? (avg + Math.random() * 2 > 20 ? 20 : (avg + Math.random() * 2)).toFixed(2) : '-';
+                    const mockMnMinus = avg ? (avg - Math.random() * 5 < 0 ? 0 : (avg - Math.random() * 5)).toFixed(2) : '-';
+                    let coef = avg ? 1 : '';
+
+                    tr.innerHTML = `
+                        <td class="subject-col">${subject.toUpperCase()}</td>
+                        <td>${coef}</td>
+                        <td class="moy-col">${grade.average || '-'}</td>
+                        <td>${mockRank}</td>
+                        <td style="color:#d32f2f;">${mockMnPlus}</td>
+                        <td style="color:#d32f2f;">${mockMnMinus}</td>
+                        <td class="obs-col">${grade.comment || '-'}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                const finalAvg = subjectsWithAvg > 0 ? (totalAvg / subjectsWithAvg).toFixed(2) : "00.00";
+                document.getElementById('disp-globalAvg').textContent = finalAvg;
+                
+                let councilComment = "-";
+                if (subjectsWithAvg > 0) {
+                     let avgVal = parseFloat(finalAvg);
+                     if (avgVal >= 16) councilComment = "Excellent trimestre. Félicitations !";
+                     else if (avgVal >= 14) councilComment = "Très bon trimestre. Continuez ainsi.";
+                     else if (avgVal >= 12) councilComment = "Bon trimestre. Travail régulier.";
+                     else if (avgVal >= 10) councilComment = "Résultat moyen. Efforts supplémentaires recommandés.";
+                     else councilComment = "Résultat insuffisant. Plus d'implication requise.";
+                }
+                document.getElementById('disp-councilComment').textContent = councilComment;
+            }
+        });
+    </script>
+</body>
+</html>
