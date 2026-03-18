@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>À Propos - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .page-header {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: calc(80px + var(--spacing-xl)) 0 var(--spacing-xl);
+            text-align: center;
+        }
+
+        .page-header h1 {
+            color: var(--white);
+        }
+
+        .about-section {
+            display: flex;
+            align-items: center;
+            gap: 4rem;
+            margin-bottom: 4rem;
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-image {
+            flex: 1;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .team-member {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .team-member img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 1.5rem;
+            border: 4px solid var(--secondary-blue);
+        }
+
+        @media (max-width: 768px) {
+            .about-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">E</div>
+                EduPortal
+            </a>
+            <div class="menu-toggle">
+                <span></span><span></span><span></span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Accueil</a>
+                <a href="about.html" class="nav-link active">À propos</a>
+                <a href="services.html" class="nav-link">Services</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <a href="login.html" class="btn btn-primary" style="margin-left: 1rem;">Connexion</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Notre Histoire</h1>
+            <p style="color: rgba(255,255,255,0.8); font-size: 1.2rem; max-width: 600px; margin: 0 auto;">
+                Engagés pour l'Excellence Éducative depuis plus de 20 ans.
+            </p>
+        </div>
+    </div>
+
+    <!-- About Content -->
+    <section class="section">
+        <div class="container">
+            <div class="about-section">
+                <div class="about-text">
+                    <h2>Une Vision Moderne de l'Éducation</h2>
+                    <p>EduPortal réinvente la gestion scolaire. Notre plateforme est née du besoin d'unir efficacement les équipes pédagogiques, les parents et les élèves autour d'un objectif commun : la réussite de chaque élève.</p>
+                    <p>Nous combinons la puissance des nouvelles technologies web pour offrir bientôt un portail où le suivi des notes, les plannings et les événements sont accessibles en temps réel par toutes les parties prenantes.</p>
+                    <ul style="margin: 2rem 0;">
+                        <li style="margin-bottom: 0.5rem;"><strong>✓ Innovation Pédagogique</strong></li>
+                        <li style="margin-bottom: 0.5rem;"><strong>✓ Collaboration Transparente</strong></li>
+                        <li style="margin-bottom: 0.5rem;"><strong>✓ Suivi Individualisé</strong></li>
+                    </ul>
+                </div>
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1577896851231-70ef18881754?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Students in modern classroom">
+                </div>
+            </div>
+            
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 4rem 0;">
+
+            <!-- Team -->
+            <div class="text-center">
+                <h2>L'Équipe de Direction</h2>
+                <p>Des passionnés de l'éducation au service de vos enfants.</p>
+            </div>
+            <div class="team-grid">
+                <div class="team-member glass-panel">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Directeur">
+                    <h4>Marc Dupont</h4>
+                    <p style="color: var(--primary-blue);">Directeur Principal</p>
+                </div>
+                <div class="team-member glass-panel">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Responsable Pédagogique">
+                    <h4>Sophie Martin</h4>
+                    <p style="color: var(--primary-blue);">Responsable Pédagogique</p>
+                </div>
+                <div class="team-member glass-panel">
+                    <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&auto=format&fit=crop&w=300&q=80" alt="Responsable Informatique">
+                    <h4>Thomas Leroy</h4>
+                    <p style="color: var(--primary-blue);">Directeur des Systèmes d'Information</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>EduPortal</h3>
+                    <p>La solution numérique de gestion scolaire qui connecte l'administration, les enseignants et les élèves.</p>
+                </div>
+                <div>
+                    <h3>Liens Rapides</h3>
+                    <ul>
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="about.html">À propos</a></li>
+                        <li><a href="services.html">Services</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Contact</h3>
+                    <p>Email: contact@eduportal.com</p>
+                    <p>Téléphone: +33 1 23 45 67 89</p>
+                    <p>Adresse: 123 Avenue de l'Éducation, Paris</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 EduPortal. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

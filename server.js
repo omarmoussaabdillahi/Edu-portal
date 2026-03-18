@@ -4,8 +4,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const dns = require('dns');
 
-// Forcer l'utilisation du DNS Google pour résoudre les problèmes de connexion SRV (MongoDB Atlas)
-dns.setServers(['8.8.8.8', '8.8.4.4']);
+// dns.setServers(['8.8.8.8', '8.8.4.4']); // Supprimé pour compatibilité Render
 
 // Charger les variables d'environnement depuis le fichier .env
 dotenv.config();
@@ -21,8 +20,9 @@ app.use(express.static('public')); // Servir les fichiers statiques (HTML, CSS, 
 // Connexion à la base de données MongoDB
 const mongoURI = process.env.MONGO_URI;
 
+console.log('⏳ Tentative de connexion à MongoDB...');
 mongoose.connect(mongoURI, {
-    serverSelectionTimeoutMS: 5000, // Timeout après 5s au lieu de 30s
+    serverSelectionTimeoutMS: 5000, 
 })
 .then(() => console.log('✅ Succès : Connecté à la base de données MongoDB (Atlas)'))
 .catch((err) => console.error('❌ Erreur de connexion initiale MongoDB:', err.message));
@@ -214,9 +214,12 @@ app.post('/api/students/:id/grade', async (req, res) => {
     }
 });
 
-// Route par défaut (Frontend)
-app.get('*', (req, res) => {
-    if (req.path.startsWith('/api/')) return res.status(404).json({ message: 'API route not found' });
+// Gestion du Frontend (Catch-all)
+// Utilisation de app.use() sans chemin pour capturer tout ce qui n'a pas été géré par les routes API
+app.use((req, res) => {
+    if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ message: 'API route not found' });
+    }
     res.sendFile(__dirname + '/public/index.html');
 });
 

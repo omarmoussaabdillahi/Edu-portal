@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        body {
+            background-color: var(--off-white);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--accent-blue);
+            color: var(--white);
+            padding: 2rem 0;
+            position: fixed;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--white);
+            border-left: 4px solid var(--white);
+        }
+
+        .sidebar-icon {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .welcome-text h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+            color: var(--accent-blue);
+        }
+
+        .welcome-text p {
+            margin-bottom: 0;
+            color: var(--text-light);
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-right: 1.5rem;
+            background: var(--secondary-blue);
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+            color: var(--text-dark);
+        }
+
+        .stat-info p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+
+        /* Forms and Tables */
+        .admin-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            margin-bottom: 2rem;
+        }
+
+        .admin-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            color: var(--text-light);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .badge.active { background: #d4edda; color: #155724; }
+        .badge.pending { background: #fff3cd; color: #856404; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+        }
+
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+        
+        .logout-btn:hover {
+            background: #dc3545;
+            color: white;
+            box-shadow: none;
+            transform: none;
+        }
+
+        @media (max-width: 900px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 2000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background-color: var(--white);
+            margin: 10% auto; 
+            padding: 30px;
+            border-radius: var(--radius-lg);
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        .close-modal {
+            color: #aaa;
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-modal:hover {
+            color: var(--text-dark);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
+            <a href="index.html" class="logo">
+                <div class="logo-icon" style="background: var(--accent-blue);">S</div>
+                EduPortal Admin
+            </a>
+            
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span style="font-weight: 600; color: var(--accent-blue);">Super Administrateur</span>
+                <button onclick="window.location.href='index.html'" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="#" class="active"><span class="sidebar-icon">🎛️</span> Tableau de bord</a></li>
+                <li><a href="#creer"><span class="sidebar-icon">➕</span> Créer un Principal</a></li>
+                <li><a href="#liste"><span class="sidebar-icon">🏫</span> Liste des Écoles</a></li>
+                <li><a href="#"><span class="sidebar-icon">⚙️</span> Système & API</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="welcome-text">
+                    <h1>Administration Centrale</h1>
+                    <p>Gestion du réseau EduPortal. Créez des accès pour les nouveaux établissements.</p>
+                </div>
+            </div>
+
+            <div class="dashboard-cards">
+                <div class="stat-card">
+                    <div class="stat-icon">🏫</div>
+                    <div class="stat-info">
+                        <h3 id="stat-ecoles">0</h3>
+                        <p>Écoles Actives</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👨‍💼</div>
+                    <div class="stat-info">
+                        <h3 id="stat-principaux">0</h3>
+                        <p>Principaux Inscrits</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-info">
+                        <h3 id="stat-new">0</h3>
+                        <p>Nouvelles Écoles ce mois</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ajout de Principal -->
+            <div class="admin-section" id="creer">
+                <div class="admin-section-header">
+                    <h2 style="font-size: 1.3rem; margin: 0;">Créer un Nouveau Compte Principal</h2>
+                </div>
+                
+                <form id="createPrincipalForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nom de l'École Établissement</label>
+                            <input type="text" id="schoolName" class="form-control" placeholder="ex: Dugsiga Sare ee Banaadir" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Numéro de Téléphone</label>
+                            <input type="tel" id="principalPhone" class="form-control" placeholder="ex: 06 12 34 56 78" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Nom Complet du Principal</label>
+                            <input type="text" id="principalName" class="form-control" placeholder="ex: Cabdullaahi Ciise" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Adresse Email du Principal (Sera son identifiant)</label>
+                            <input type="email" id="principalEmail" class="form-control" placeholder="ex: cabdullaahi@banaadir.edu.so" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Mot de Passe Temporaire</label>
+                            <input type="text" id="principalPassword" class="form-control" value="EduPortal2026!" required>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Créer et Envoyer l'accès</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Liste des Principaux Existants -->
+            <div class="admin-section" id="liste">
+                <div class="admin-section-header">
+                    <h2 style="font-size: 1.3rem; margin: 0;">Réseau des Établissements</h2>
+                    <input type="text" class="form-control" placeholder="Rechercher une école..." style="width: 250px;">
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>École</th>
+                                <th>Principal</th>
+                                <th>Téléphone</th>
+                                <th>Email (Identifiant)</th>
+                                <th>Mot de Passe</th>
+                                <th>Statut du Compte</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schoolsTableBody">
+                            <!-- Les écoles ajoutées apparaîtront ici -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Modal Modification -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeEditModal()">&times;</span>
+            <h2 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Modifier l'établissement</h2>
+            <form id="editSchoolForm">
+                <input type="hidden" id="editSchoolIndex">
+                <div class="form-group">
+                    <label>Nom de l'École Établissement</label>
+                    <input type="text" id="editSchoolName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Numéro de Téléphone</label>
+                    <input type="tel" id="editPrincipalPhone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Nom Complet du Principal</label>
+                    <input type="text" id="editPrincipalName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Adresse Email du Principal</label>
+                    <input type="email" id="editPrincipalEmail" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label>Mot de Passe Temporaire</label>
+                    <input type="text" id="editPrincipalPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Sauvegarder les modifications</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api/schools';
+        let schoolsList = [];
+
+        async function fetchSchools() {
+            try {
+                const response = await fetch(API_URL);
+                schoolsList = await response.json();
+                renderSchools();
+            } catch (err) {
+                console.error("Erreur lors du chargement des écoles:", err);
+            }
+        }
+
+        function renderSchools() {
+            const tbody = document.getElementById('schoolsTableBody');
+            tbody.innerHTML = '';
+            
+            if (schoolsList.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: #888;">Aucune école n\'a été créée pour le moment. Utilisez le formulaire ci-dessus.</td></tr>';
+            } else {
+                schoolsList.forEach((school, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${school.schoolName}</strong></td>
+                        <td>${school.principalName}</td>
+                        <td>${school.principalPhone || '-'}</td>
+                        <td>${school.principalEmail}</td>
+                        <td><code style="background: rgba(0,0,0,0.05); padding: 0.2rem 0.5rem; border-radius: 4px;">${school.principalPassword}</code></td>
+                        <td><span class="badge active">${school.status || 'Actif'}</span></td>
+                        <td>
+                            <button class="btn btn-primary btn-action" onclick="manageSchool('${school._id}')">Gérer</button>
+                            <button class="btn btn-outline btn-action" style="color: #dc3545; border-color: #dc3545;" onclick="deleteSchool('${school._id}')">Supprimer</button>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            document.getElementById('stat-ecoles').textContent = schoolsList.length;
+            document.getElementById('stat-principaux').textContent = schoolsList.length;
+            document.getElementById('stat-new').textContent = schoolsList.length;
+        }
+        
+        window.deleteSchool = async function(id) {
+            if(confirm("Êtes-vous sûr de vouloir supprimer cette école du réseau ?")) {
+                try {
+                    await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                    fetchSchools();
+                } catch (err) {
+                    alert("Erreur lors de la suppression");
+                }
+            }
+        }
+
+        window.manageSchool = function(id) {
+            const school = schoolsList.find(s => s._id === id);
+            document.getElementById('editSchoolIndex').value = id;
+            document.getElementById('editSchoolName').value = school.schoolName;
+            document.getElementById('editPrincipalPhone').value = school.principalPhone || '';
+            document.getElementById('editPrincipalName').value = school.principalName;
+            document.getElementById('editPrincipalEmail').value = school.principalEmail;
+            document.getElementById('editPrincipalPassword').value = school.principalPassword;
+            
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        window.closeEditModal = function() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        document.getElementById('editSchoolForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editSchoolIndex').value;
+            
+            const updatedData = {
+                schoolName: document.getElementById('editSchoolName').value,
+                principalPhone: document.getElementById('editPrincipalPhone').value,
+                principalName: document.getElementById('editPrincipalName').value,
+                principalEmail: document.getElementById('editPrincipalEmail').value,
+                principalPassword: document.getElementById('editPrincipalPassword').value
+            };
+            
+            try {
+                await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedData)
+                });
+                fetchSchools();
+                closeEditModal();
+                alert("Les informations de l'école ont été modifiées avec succès !");
+            } catch (err) {
+                alert("Erreur lors de la modification");
+            }
+        });
+
+        fetchSchools();
+
+        document.getElementById('createPrincipalForm')?.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.textContent;
+            
+            const newSchool = {
+                schoolName: document.getElementById('schoolName').value,
+                principalPhone: document.getElementById('principalPhone').value,
+                principalName: document.getElementById('principalName').value,
+                principalEmail: document.getElementById('principalEmail').value,
+                principalPassword: document.getElementById('principalPassword').value
+            };
+            
+            btn.textContent = "Création en cours...";
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newSchool)
+                });
+                
+                if (response.ok) {
+                    fetchSchools();
+                    alert("Le compte principal a été créé avec succès dans la base de données !");
+                    this.reset();
+                } else {
+                    const errorBody = await response.json();
+                    alert("Erreur du serveur : " + (errorBody.message || "Email déjà utilisé ou données invalides."));
+                }
+            } catch (err) {
+                alert("Erreur de connexion au serveur : " + err.message);
+            } finally {
+                btn.textContent = originalText;
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

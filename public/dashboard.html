@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body {
+            background-color: var(--off-white);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 80px;
+            /* Header offset */
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--white);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 450px;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .class-tag {
+            display: inline-flex;
+            align-items: center;
+            background: var(--secondary-blue);
+            color: var(--primary-blue);
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            margin: 0.2rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .class-tag .remove {
+            margin-left: 0.5rem;
+            cursor: pointer;
+            color: #dc3545;
+        }
+
+        /* Modal Tabs */
+        .modal-tabs {
+            display: flex;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .modal-tab.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background: var(--secondary-blue);
+            color: var(--primary-blue);
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .sidebar-icon {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .welcome-text h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .welcome-text p {
+            margin-bottom: 0;
+            color: var(--text-light);
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-right: 1.5rem;
+        }
+
+        .stat-icon.blue {
+            background: rgba(15, 98, 254, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .stat-icon.green {
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .stat-icon.orange {
+            background: rgba(253, 126, 20, 0.1);
+            color: #fd7e14;
+        }
+
+        .stat-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 0.2rem;
+            color: var(--text-dark);
+        }
+
+        .stat-info p {
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .recent-activity {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            margin-top: 6px;
+            margin-right: 1rem;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+
+        .logout-btn:hover {
+            background: #dc3545;
+            color: white;
+            box-shadow: none;
+            transform: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">E</div>
+                EduPortal
+            </a>
+
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span id="principalNavName" style="font-weight: 500;">Chargement...</span>
+
+                <!-- Profile Image Upload Form -->
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;">
+                <img id="principalProfileImg"
+                    src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                    alt="Profile"
+                    style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid transparent; transition: border 0.2s;"
+                    title="Cliquez pour changer de photo"
+                    onmouseover="this.style.border='2px solid var(--primary-blue)'"
+                    onmouseout="this.style.border='2px solid transparent'">
+
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html" class="active"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers" style="display: none;"><a href="teachers.html"><span
+                            class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students" style="display: none;"><a href="students.html"><span
+                            class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects" style="display: none;"><a href="subjects.html"><span
+                            class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-grades" style="display: none;"><a href="grades.html"><span class="sidebar-icon">📝</span>
+                        Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes &
+                        Bulletins</a></li>
+                <li id="menu-settings" style="display: none;"><a href="#" onclick="openSettingsModal()"><span
+                            class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="welcome-text">
+                    <h1 id="welcomeHeader">Bonjour</h1>
+                    <p>Voici le résumé de l'activité de <strong id="schoolNameDisplay"
+                            style="color: var(--primary-blue);">votre établissement</strong> aujourd'hui.</p>
+                </div>
+                <div style="display: flex; gap: 1rem;">
+                    <button id="btn-create-class" class="btn btn-primary" onclick="openSettingsModal()"
+                        style="display: none; align-items: center; gap: 0.5rem; padding: 0.8rem 1.5rem;">
+                        <span>➕</span> Créer une Classe
+                    </button>
+                    <button id="btn-new-announcement" class="btn btn-primary" style="display: none;">+ Nouvelle
+                        Annonce</button>
+                </div>
+            </div>
+
+            <div class="dashboard-cards">
+                <div class="stat-card" id="card-students">
+                    <div class="stat-icon blue">🎓</div>
+                    <div class="stat-info">
+                        <h3 id="stat-students">0</h3>
+                        <p>Élèves inscrits</p>
+                    </div>
+                </div>
+                <div class="stat-card" id="card-teachers" style="display: none;">
+                    <div class="stat-icon green">👨‍🏫</div>
+                    <div class="stat-info">
+                        <h3 id="stat-teachers">0</h3>
+                        <p>Enseignants</p>
+                    </div>
+                </div>
+                <div class="stat-card" id="card-bulletins" style="cursor: pointer;"
+                    onclick="window.location.href='bulletins.html'">
+                    <div class="stat-icon orange">📝</div>
+                    <div class="stat-info">
+                        <h3 id="stat-grades">0</h3>
+                        <p>Bulletins & Notes</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-activity">
+                <h3 style="margin-bottom: 1.5rem;">Activité Récente</h3>
+                <div id="activityLog">
+                    <p style="text-align: center; color: var(--text-light); padding: 1rem 0;">Aucune activité récente
+                        pour le moment.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Settings Modal (Class & Subject Management) -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content" style="width: 550px;">
+            <span class="close-modal" onclick="closeSettingsModal()">&times;</span>
+            <h2 style="margin-bottom: 0.5rem; font-size: 1.3rem;">Configuration de l'Établissement</h2>
+            <p style="font-size: 0.9rem; color: #666; margin-bottom: 1.5rem;">Gérez la structure et le programme de
+                votre école.</p>
+
+            <div class="modal-tabs">
+                <div class="modal-tab active" onclick="switchTab('classes')">Classes</div>
+                <div class="modal-tab" onclick="switchTab('subjects')">Matières</div>
+            </div>
+
+            <!-- Tab: Classes -->
+            <div id="tab-classes" class="tab-content active">
+                <div id="currentClassesList"
+                    style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                    <!-- Liste des classes -->
+                </div>
+                <div class="form-group">
+                    <label>Ajouter une nouvelle classe</label>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="text" id="newClassName" class="form-control" placeholder="ex: 10ème A">
+                        <button class="btn btn-primary" onclick="addClass()">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Subjects -->
+            <div id="tab-subjects" class="tab-content">
+                <div id="currentSubjectsList"
+                    style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                    <!-- Liste des matières -->
+                </div>
+                <div class="form-group">
+                    <label>Ajouter une nouvelle matière</label>
+                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="text" id="newSubjectName" class="form-control" placeholder="ex: Physique-Chimie">
+                        <button class="btn btn-primary" onclick="addSubject()">Ajouter</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; margin-top: 2rem;" onclick="saveSettings()">Enregistrer
+                les modifications</button>
+        </div>
+    </div>
+
+    <script>
+        // Initialization script for the Dashboard (Principal or Teacher)
+        document.addEventListener('DOMContentLoaded', () => {
+            // Use unified session check
+            const session = window.checkSession();
+            if (!session) return;
+            const { userRole, currentName } = session;
+
+            let subjects = [];
+            try {
+                subjects = JSON.parse(sessionStorage.getItem('teacher_subjects') || "[]");
+            } catch (e) { subjects = [sessionStorage.getItem('teacher_subject')]; }
+
+            const teacherSubject = subjects.length > 0 ? subjects[0] : "Aucune matière";
+
+            // Set header and welcome values
+            const navNameElem = document.getElementById('principalNavName');
+            const welcomeHeaderElem = document.getElementById('welcomeHeader');
+            const schoolNameDisplay = document.getElementById('schoolNameDisplay');
+            const profileImgElem = document.getElementById('principalProfileImg');
+            const profileInputElem = document.getElementById('profilePhotoInput');
+
+            if (navNameElem) {
+                const roleLabel = userRole === 'teacher' ? `Professeur` : "Principal";
+                navNameElem.textContent = `${currentName} - ${roleLabel}`;
+            }
+
+            if (welcomeHeaderElem) {
+                welcomeHeaderElem.textContent = userRole === 'teacher' ? "Espace Professeur" : "Espace Principal";
+            }
+
+            // --- Fetch and Display Stats ---
+            async function fetchStats() {
+                try {
+                    const [tRes, sRes] = await Promise.all([
+                        fetch('/api/teachers'),
+                        fetch('/api/students')
+                    ]);
+                    const teachers = await tRes.json();
+                    const students = await sRes.json();
+
+                    if (document.getElementById('stat-teachers')) document.getElementById('stat-teachers').textContent = teachers.length;
+                    if (document.getElementById('stat-students')) document.getElementById('stat-students').textContent = students.length;
+                    if (document.getElementById('stat-grades')) document.getElementById('stat-grades').textContent = "0"; // To be linked to bulletins
+                } catch (err) { console.error("Stats error:", err); }
+            }
+            fetchStats();
+
+            if (schoolNameDisplay) {
+                const currentSchool = sessionStorage.getItem('current_logged_in_school') || "votre établissement";
+                schoolNameDisplay.textContent = currentSchool;
+            }
+
+            if (userRole === 'teacher') {
+                if (document.getElementById('menu-grades')) document.getElementById('menu-grades').style.display = 'block';
+                if (document.getElementById('menu-bulletins')) document.getElementById('menu-bulletins').style.display = 'none'; // Teachers don't see bulletins view, only grades entry
+                if (document.getElementById('card-teachers')) document.getElementById('card-teachers').style.display = 'none';
+                if (document.getElementById('card-bulletins')) document.getElementById('card-bulletins').style.display = 'none';
+            } else if (userRole === 'principal') {
+                if (document.getElementById('menu-teachers')) document.getElementById('menu-teachers').style.display = 'block';
+                if (document.getElementById('menu-students')) document.getElementById('menu-students').style.display = 'block';
+                if (document.getElementById('menu-subjects')) document.getElementById('menu-subjects').style.display = 'block';
+                if (document.getElementById('menu-settings')) document.getElementById('menu-settings').style.display = 'block';
+                if (document.getElementById('menu-grades')) document.getElementById('menu-grades').style.display = 'none';
+                if (document.getElementById('menu-bulletins')) document.getElementById('menu-bulletins').style.display = 'block';
+                if (document.getElementById('btn-create-class')) document.getElementById('btn-create-class').style.display = 'flex';
+                if (document.getElementById('btn-new-announcement')) document.getElementById('btn-new-announcement').style.display = 'block';
+                if (document.getElementById('card-teachers')) document.getElementById('card-teachers').style.display = 'flex';
+                if (document.getElementById('card-bulletins')) document.getElementById('card-bulletins').style.display = 'flex';
+            }
+
+            // ---- Profile Photo Logic ----
+            const savedPhotoUrl = sessionStorage.getItem('principal_profile_photo');
+            if (savedPhotoUrl && profileImgElem) {
+                profileImgElem.src = savedPhotoUrl;
+            }
+            if (profileInputElem) {
+                profileInputElem.addEventListener('change', function () {
+                    if (this.files && this.files[0]) {
+                        const reader = new FileReader();
+                        reader.onload = e => {
+                            profileImgElem.src = e.target.result;
+                            sessionStorage.setItem('principal_profile_photo', e.target.result);
+                        }
+                        reader.readAsDataURL(this.files[0]);
+                    }
+                });
+            }
+
+            // --- Settings Modal Logic ---
+            let localClasses = [];
+            let localSubjects = [];
+            try {
+                localClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]') || [];
+                localSubjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]') || [];
+            } catch (e) {
+                localClasses = [];
+                localSubjects = [];
+            }
+
+            window.switchTab = function (tab) {
+                document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                event.target.classList.add('active');
+                document.getElementById(`tab-${tab}`).classList.add('active');
+            }
+
+            window.openSettingsModal = function () {
+                if (sessionStorage.getItem('user_role') !== 'principal') return;
+                renderClassTags();
+                renderSubjectTags();
+                document.getElementById('settingsModal').style.display = 'flex';
+            }
+
+            window.closeSettingsModal = function () {
+                document.getElementById('settingsModal').style.display = 'none';
+            }
+
+            function renderClassTags() {
+                const list = document.getElementById('currentClassesList');
+                list.innerHTML = '';
+                if (localClasses.length === 0) {
+                    list.innerHTML = '<p style="text-align: center; color: #888; font-size: 0.9rem; padding: 1rem;">Aucune classe créée.</p>';
+                } else {
+                    localClasses.forEach((cls, index) => {
+                        const item = document.createElement('div');
+                        item.style = 'display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #eee;';
+                        item.innerHTML = `
+                            <span style="font-weight: 600; color: var(--text-dark);">${cls}</span>
+                            <button class="btn" onclick="removeClass(${index})" style="background: #fff5f5; color: #e03131; border: 1px solid #ffc9c9; padding: 0.3rem 0.8rem; font-size: 0.75rem; font-weight: 600;">Supprimer</button>
+                        `;
+                        list.appendChild(item);
+                    });
+                }
+            }
+
+            function renderSubjectTags() {
+                const list = document.getElementById('currentSubjectsList');
+                list.innerHTML = '';
+                if (localSubjects.length === 0) {
+                    list.innerHTML = '<p style="text-align: center; color: #888; font-size: 0.9rem; padding: 1rem;">Aucune matière créée.</p>';
+                } else {
+                    localSubjects.forEach((sub, index) => {
+                        const item = document.createElement('div');
+                        item.style = 'display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #eee;';
+                        item.innerHTML = `
+                            <span style="font-weight: 600; color: var(--text-dark);">${sub}</span>
+                            <button class="btn" onclick="removeSubject(${index})" style="background: #fff5f5; color: #e03131; border: 1px solid #ffc9c9; padding: 0.3rem 0.8rem; font-size: 0.75rem; font-weight: 600;">Supprimer</button>
+                        `;
+                        list.appendChild(item);
+                    });
+                }
+            }
+
+            window.removeClass = function (index) {
+                localClasses.splice(index, 1);
+                renderClassTags();
+            }
+
+            window.removeSubject = function (index) {
+                localSubjects.splice(index, 1);
+                renderSubjectTags();
+            }
+
+            window.addClass = function () {
+                const input = document.getElementById('newClassName');
+                const val = input.value.trim();
+                if (val && !localClasses.includes(val)) {
+                    localClasses.push(val);
+                    input.value = '';
+                    renderClassTags();
+                }
+            }
+
+            window.addSubject = function () {
+                const input = document.getElementById('newSubjectName');
+                const val = input.value.trim();
+                if (val && !localSubjects.includes(val)) {
+                    localSubjects.push(val);
+                    input.value = '';
+                    renderSubjectTags();
+                }
+            }
+
+            window.saveSettings = async function () {
+                const schoolId = sessionStorage.getItem('current_school_id');
+                const initialClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+                const deletedClasses = initialClasses.filter(c => !localClasses.includes(c));
+
+                try {
+                    // Nettoyage automatique des élèves dans les classes supprimées
+                    if (deletedClasses.length > 0 && schoolId) {
+                        const confirmMsg = `Attention : Vous avez supprimé les classes : ${deletedClasses.join(', ')}.\n\nSouhaitez-vous supprimer définitivement tous les élèves et leurs notes associés à ces classes ?`;
+                        if (confirm(confirmMsg)) {
+                            for (const cls of deletedClasses) {
+                                await fetch(`/api/students/bulk-delete/${schoolId}/${encodeURIComponent(cls)}`, { method: 'DELETE' });
+                            }
+                        }
+                    }
+
+                    if (!schoolId || schoolId === 'static_school_id') {
+                        sessionStorage.setItem('school_classes', JSON.stringify(localClasses));
+                        sessionStorage.setItem('school_subjects', JSON.stringify(localSubjects));
+                        alert("Paramètres mis à jour (Mode Démo).");
+                        location.reload();
+                        return;
+                    }
+
+                    const res = await fetch(`/api/schools/${schoolId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            classes: localClasses,
+                            subjects: localSubjects
+                        })
+                    });
+
+                    if (res.ok) {
+                        sessionStorage.setItem('school_classes', JSON.stringify(localClasses));
+                        sessionStorage.setItem('school_subjects', JSON.stringify(localSubjects));
+                        alert("Paramètres de l'établissement mis à jour !");
+                        location.reload();
+                    }
+                } catch (err) { alert("Erreur lors de la sauvegarde."); }
+            }
+        });
+    </script>
+</body>
+
+</html>

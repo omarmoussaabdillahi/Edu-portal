@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Services - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .page-header {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--primary-blue) 100%);
+            color: var(--white);
+            padding: calc(80px + var(--spacing-xl)) 0 var(--spacing-xl);
+            text-align: center;
+        }
+        
+        .page-header h1 {
+            color: var(--white);
+        }
+
+        .services-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .service-row {
+            display: flex;
+            align-items: center;
+            gap: 3rem;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: transform var(--transition-normal);
+        }
+
+        .service-row:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(15, 98, 254, 0.1);
+        }
+
+        .service-row.reverse {
+            flex-direction: row-reverse;
+        }
+
+        .service-content {
+            flex: 1;
+        }
+
+        .service-content h2 {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .service-icon-bg {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary-blue);
+            color: var(--primary-blue);
+            border-radius: 12px;
+            font-size: 1.5rem;
+        }
+
+        .service-image {
+            flex: 1;
+            height: 300px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .service-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: rgba(15, 98, 254, 0.1);
+            color: var(--primary-blue);
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 20px;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 900px) {
+            .service-row, .service-row.reverse {
+                flex-direction: column;
+            }
+            .service-image {
+                width: 100%;
+                height: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">E</div>
+                EduPortal
+            </a>
+            <div class="menu-toggle">
+                <span></span><span></span><span></span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Accueil</a>
+                <a href="about.html" class="nav-link">À propos</a>
+                <a href="services.html" class="nav-link active">Services</a>
+                <a href="contact.html" class="nav-link">Contact</a>
+                <a href="login.html" class="btn btn-primary" style="margin-left: 1rem;">Connexion</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Nos Services & Portail</h1>
+            <p style="color: rgba(255,255,255,0.8); font-size: 1.2rem; max-width: 600px; margin: 0 auto;">
+                Découvrez comment nous simplifions le quotidien des acteurs de l'éducation.
+            </p>
+        </div>
+    </div>
+
+    <!-- Services Content -->
+    <section class="section">
+        <div class="container text-center mb-5">
+            <h2 style="margin-bottom: 3rem;">L'Écosystème EduPortal</h2>
+        </div>
+
+        <div class="container services-list">
+            
+            <!-- Service 1: Upcoming Portal -->
+            <div class="service-row">
+                <div class="service-content">
+                    <span class="badge">Bientôt disponible</span>
+                    <h2>
+                        <div class="service-icon-bg">📝</div>
+                        Portail de Gestion des Notes
+                    </h2>
+                    <p>Notre fonctionnalité phare, actuellement en développement. Un espace de connexion sécurisé qui va révolutionner le suivi académique :</p>
+                    <ul style="margin-top: 1rem;">
+                        <li style="margin-bottom: 0.5rem;">👨‍🏫 <strong>Pour les enseignants :</strong> Saisie rapide des notes, génération de moyennes automatisée et publication de bulletins.</li>
+                        <li style="margin-bottom: 0.5rem;">🎓 <strong>Pour les élèves :</strong> Accès instantané aux résultats, historiques des devoirs et progression visuelle.</li>
+                    </ul>
+                    <button class="btn btn-outline" style="margin-top: 1.5rem;" disabled>Portail en construction</button>
+                </div>
+                <div class="service-image">
+                    <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Student viewing grades online">
+                </div>
+            </div>
+
+            <!-- Service 2: Administration -->
+            <div class="service-row reverse">
+                <div class="service-content">
+                    <span class="badge">Actif</span>
+                    <h2>
+                        <div class="service-icon-bg">🏢</div>
+                        Gestion Administrative Centralisée
+                    </h2>
+                    <p>Fini la perte de temps avec les dossiers papiers. EduPortal gère les inscriptions, les certificats de scolarité et met à jour les dossiers de chaque élève en temps réel.</p>
+                    <p>L'administration dispose d'un tableau de bord global de toutes les classes et effectifs de l'établissement.</p>
+                </div>
+                <div class="service-image">
+                    <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Administration tools">
+                </div>
+            </div>
+
+            <!-- Service 3: Communication -->
+            <div class="service-row">
+                <div class="service-content">
+                    <span class="badge">Actif</span>
+                    <h2>
+                        <div class="service-icon-bg">📬</div>
+                        Messagerie & Annonces
+                    </h2>
+                    <p>Informez rapidement tous les parents et élèves d'un événement sportif, d'une sortie scolaire ou d'une absence prévue d'enseignant.</p>
+                    <p>Le module de messagerie interne garantit une communication 100% sécurisée et conforme aux normes de protection des données.</p>
+                </div>
+                <div class="service-image">
+                    <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Communication">
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>EduPortal</h3>
+                    <p>La solution numérique de gestion scolaire qui connecte l'administration, les enseignants et les élèves.</p>
+                </div>
+                <div>
+                    <h3>Liens Rapides</h3>
+                    <ul>
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="about.html">À propos</a></li>
+                        <li><a href="services.html">Services</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Contact</h3>
+                    <p>Email: contact@eduportal.com</p>
+                    <p>Téléphone: +33 1 23 45 67 89</p>
+                    <p>Adresse: 123 Avenue de l'Éducation, Paris</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 EduPortal. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

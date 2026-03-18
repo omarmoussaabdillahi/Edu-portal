@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Enseignants - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body {
+            background-color: var(--off-white);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--white);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: var(--secondary-blue);
+            color: var(--primary-blue);
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .sidebar-icon {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .welcome-text h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .admin-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            margin-bottom: 2rem;
+        }
+
+        .admin-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th, .table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .table th {
+            color: var(--text-light);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+        }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 12px; width: 450px; position: relative; }
+        .close-modal { position: absolute; top: 1rem; right: 1rem; cursor: pointer; font-size: 1.5rem; }
+        .class-tag { display: inline-flex; align-items: center; background: var(--secondary-blue); color: var(--primary-blue); padding: 0.3rem 0.6rem; border-radius: 20px; margin: 0.2rem; font-size: 0.85rem; font-weight: 600; }
+        .class-tag .remove { margin-left: 0.5rem; cursor: pointer; color: #dc3545; }
+
+        /* Modal Tabs */
+        .modal-tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 1.5rem; }
+        .modal-tab { padding: 0.8rem 1.5rem; cursor: pointer; font-weight: 600; color: #666; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+        .modal-tab.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .subject-checklist { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); max-height: 120px; overflow-y: auto; }
+        .subject-item { display: flex; align-items: center; gap: 0.4rem; background: var(--off-white); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.85rem; cursor: pointer; border: 1px solid transparent; }
+        .subject-item:hover { border-color: var(--primary-blue); opacity: 0.8; }
+        .subject-item input { cursor: pointer; }
+        
+        .badge {
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .badge.active { background: #d4edda; color: #155724; }
+        .badge.subject { background: #e5f0ff; color: var(--primary-blue); }
+
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+            margin-right: 0.5rem;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+        
+        .logout-btn:hover {
+            background: #dc3545;
+            color: white;
+            box-shadow: none;
+            transform: none;
+        }
+
+        @media (max-width: 900px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">E</div>
+                EduPortal
+            </a>
+            
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span id="principalNavName" style="font-weight: 500;">Principal</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li><a href="teachers.html" class="active"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <!-- Settings Modal (Class & Subject Management) -->
+        <div id="settingsModal" class="modal">
+            <div class="modal-content" style="width: 550px;">
+                <span class="close-modal" onclick="closeSettingsModal()">&times;</span>
+                <h2 style="margin-bottom: 0.5rem; font-size: 1.3rem;">Configuration de l'Établissement</h2>
+                <p style="font-size: 0.9rem; color: #666; margin-bottom: 1.5rem;">Gérez la structure et le programme de votre école.</p>
+                
+                <div class="modal-tabs">
+                    <div class="modal-tab active" onclick="switchTab('classes')">Classes</div>
+                    <div class="modal-tab" onclick="switchTab('subjects')">Matières</div>
+                </div>
+
+                <!-- Tab: Classes -->
+                <div id="tab-classes" class="tab-content active">
+                    <div id="currentClassesList" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                        <!-- Liste des classes -->
+                    </div>
+                    <div class="form-group">
+                        <label>Ajouter une nouvelle classe</label>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                            <input type="text" id="newClassName" class="form-control" placeholder="ex: 10ème A">
+                            <button class="btn btn-primary" onclick="addClass()">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab: Subjects -->
+                <div id="tab-subjects" class="tab-content">
+                    <div id="currentSubjectsList" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
+                        <!-- Liste des matières -->
+                    </div>
+                    <div class="form-group">
+                        <label>Ajouter une nouvelle matière</label>
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                            <input type="text" id="newSubjectName" class="form-control" placeholder="ex: Physique-Chimie">
+                            <button class="btn btn-primary" onclick="addSubject()">Ajouter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 2rem;" onclick="saveSettings()">Enregistrer les modifications</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="welcome-text">
+                    <h1>Corps Enseignant</h1>
+                    <p>Gérez les professeurs de votre établissement.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openSettingsModal()" style="display: flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.5rem;">
+                    <span>➕</span> Créer une Classe
+                </button>
+            </div>
+
+            <!-- Ajout d'Enseignant -->
+            <div class="admin-section">
+                <div class="admin-section-header">
+                    <h2 style="font-size: 1.3rem; margin: 0;">Ajouter un Enseignant</h2>
+                </div>
+                
+                <form id="createTeacherForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nom Complet</label>
+                            <input type="text" id="teacherName" class="form-control" placeholder="ex: Ahmed Farax" required>
+                        </div>
+                         <div class="form-group">
+                            <label>Matière Enseignée</label>
+                            <select id="subjectDropdown" class="form-control" required>
+                                <option value="" disabled selected>Sélectionnez une matière...</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Adresse Email de Connexion</label>
+                            <input type="email" id="teacherEmail" class="form-control" placeholder="ex: ahmed.f@eduportal.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Mot de Passe Initial</label>
+                            <input type="text" id="teacherPassword" class="form-control" value="Prof2026!" required>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end; grid-column: span 2;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">Créer le compte enseignant</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Liste des Enseignants -->
+            <div class="admin-section">
+                <div class="admin-section-header">
+                    <h2 style="font-size: 1.3rem; margin: 0;">Liste des Professeurs</h2>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Matière</th>
+                                <th>Email (Identifiant)</th>
+                                <th>Mot de passe</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersTableBody">
+                            <!-- Les enseignants ajoutés apparaîtront ici -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = window.checkSession(['principal']);
+            if (!session) return;
+            const { userRole, currentName } = session;
+            
+            // --- Settings Modal Logic ---
+            let schoolClasses = [];
+            let schoolSubjects = [];
+            try {
+                schoolClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]') || [];
+                schoolSubjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]') || [];
+            } catch (e) {
+                schoolClasses = [];
+                schoolSubjects = [];
+            }
+
+            let localClasses = [...schoolClasses];
+            let localSubjects = [...schoolSubjects];
+
+            window.switchTab = function(tab) {
+                document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                event.target.classList.add('active');
+                document.getElementById(`tab-${tab}`).classList.add('active');
+            }
+
+            window.openSettingsModal = function() {
+                renderClassTags();
+                renderSubjectTags();
+                document.getElementById('settingsModal').style.display = 'flex';
+                setTimeout(() => document.getElementById('newClassName').focus(), 100);
+            }
+
+            window.closeSettingsModal = function() {
+                document.getElementById('settingsModal').style.display = 'none';
+            }
+
+            function renderClassTags() {
+                const list = document.getElementById('currentClassesList');
+                list.innerHTML = '';
+                if (localClasses.length === 0) {
+                    list.innerHTML = '<p style="text-align:center; color:#888; font-size:0.9rem; padding:1rem;">Aucune classe créée.</p>';
+                } else {
+                    localClasses.forEach((cls, index) => {
+                        const row = document.createElement('div');
+                        row.style = 'display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #eee; margin-bottom: 0.5rem;';
+                        row.innerHTML = `
+                            <span style="font-weight: 600; color: var(--text-dark);">${cls}</span>
+                            <button class="btn" onclick="removeClass(${index})" style="background: #fff5f5; color: #e03131; border: 1px solid #ffc9c9; padding: 0.3rem 0.8rem; font-size: 0.75rem; font-weight: 600;">Supprimer</button>
+                        `;
+                        list.appendChild(row);
+                    });
+                }
+            }
+
+            function renderSubjectTags() {
+                const list = document.getElementById('currentSubjectsList');
+                list.innerHTML = '';
+                if (localSubjects.length === 0) {
+                    list.innerHTML = '<p style="text-align:center; color:#888; font-size:0.9rem; padding:1rem;">Aucune matière créée.</p>';
+                } else {
+                    localSubjects.forEach((sub, index) => {
+                        const row = document.createElement('div');
+                        row.style = 'display: flex; justify-content: space-between; align-items: center; background: #f8f9fa; padding: 0.6rem 1rem; border-radius: 8px; border: 1px solid #eee; margin-bottom: 0.5rem;';
+                        row.innerHTML = `
+                            <span style="font-weight: 600; color: var(--text-dark);">${sub}</span>
+                            <button class="btn" onclick="removeSubject(${index})" style="background: #fff5f5; color: #e03131; border: 1px solid #ffc9c9; padding: 0.3rem 0.8rem; font-size: 0.75rem; font-weight: 600;">Supprimer</button>
+                        `;
+                        list.appendChild(row);
+                    });
+                }
+            }
+
+            // Populate the Teacher Registration dropdown
+            function populateSubjectDropdown() {
+                const dropdown = document.getElementById('subjectDropdown');
+                if (!dropdown) return;
+                dropdown.innerHTML = '<option value="" disabled selected>Sélectionnez une matière...</option>';
+                if (schoolSubjects.length === 0) {
+                    dropdown.innerHTML = '<option value="" disabled selected>Veuillez définir des matières dans les Paramètres ⚙️</option>';
+                    return;
+                }
+                schoolSubjects.forEach(sub => {
+                    const option = document.createElement('option');
+                    option.value = sub;
+                    option.textContent = sub;
+                    dropdown.appendChild(option);
+                });
+            }
+            populateSubjectDropdown();
+
+            window.removeClass = function(index) {
+                localClasses.splice(index, 1);
+                renderClassTags();
+            }
+
+            window.removeSubject = function(index) {
+                localSubjects.splice(index, 1);
+                renderSubjectTags();
+            }
+
+            window.addClass = function() {
+                const input = document.getElementById('newClassName');
+                const val = input.value.trim();
+                if (val && !localClasses.includes(val)) {
+                    localClasses.push(val);
+                    input.value = '';
+                    renderClassTags();
+                }
+            }
+
+            window.addSubject = function() {
+                const input = document.getElementById('newSubjectName');
+                const val = input.value.trim();
+                if (val && !localSubjects.includes(val)) {
+                    localSubjects.push(val);
+                    input.value = '';
+                    renderSubjectTags();
+                }
+            }
+
+            window.saveSettings = async function() {
+                const schoolId = sessionStorage.getItem('current_school_id');
+                const currentClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+                const deletedClasses = currentClasses.filter(c => !localClasses.includes(c));
+
+                try {
+                    // Nettoyage automatique des élèves dans les classes supprimées
+                    if (deletedClasses.length > 0 && schoolId) {
+                        const confirmMsg = `Attention : Vous avez supprimé les classes : ${deletedClasses.join(', ')}.\n\nSouhaitez-vous supprimer définitivement tous les élèves et leurs notes associés à ces classes ?`;
+                        if (confirm(confirmMsg)) {
+                            for (const cls of deletedClasses) {
+                                await fetch(`/api/students/bulk-delete/${schoolId}/${encodeURIComponent(cls)}`, { method: 'DELETE' });
+                            }
+                        }
+                    }
+
+                    if (!schoolId || schoolId === 'static_school_id') { 
+                        sessionStorage.setItem('school_classes', JSON.stringify(localClasses));
+                        sessionStorage.setItem('school_subjects', JSON.stringify(localSubjects));
+                        alert("Paramètres mis à jour (Mode Démo).");
+                        location.reload();
+                        return;
+                    }
+
+                    const res = await fetch(`/api/schools/${schoolId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ 
+                            classes: localClasses,
+                            subjects: localSubjects
+                        })
+                    });
+                    
+                    if (res.ok) {
+                        sessionStorage.setItem('school_classes', JSON.stringify(localClasses));
+                        sessionStorage.setItem('school_subjects', JSON.stringify(localSubjects));
+                        alert("Paramètres de l'établissement mis à jour !");
+                        location.reload();
+                    }
+                } catch (err) { alert("Erreur lors de la sauvegarde."); }
+            }
+             // Retrieve Header Info
+            const currentPrincipalName = sessionStorage.getItem('current_logged_in_principal') || "Principal";
+            const currentSchoolName = sessionStorage.getItem('current_logged_in_school') || "votre établissement";
+            const navNameElem = document.getElementById('principalNavName');
+            const profileImgElem = document.getElementById('principalProfileImg');
+            
+            if (navNameElem) navNameElem.textContent = currentPrincipalName + " (" + currentSchoolName + ")";
+            
+            const savedPhotoUrl = sessionStorage.getItem('principal_profile_photo');
+            if (savedPhotoUrl && profileImgElem) {
+                profileImgElem.src = savedPhotoUrl;
+            }
+
+            // --- Teachers Logic ---
+            const API_URL = '/api/teachers';
+            let teachersList = [];
+            const schoolId = sessionStorage.getItem('current_school_id'); // Ensure schoolId is available for teacher creation
+
+            async function fetchTeachers() {
+                try {
+                    const response = await fetch(API_URL);
+                    teachersList = await response.json();
+                    renderTeachers();
+                } catch (err) {
+                    console.error("Erreur chargement enseignants:", err);
+                }
+            }
+
+            function renderTeachers() {
+                const tbody = document.getElementById('teachersTableBody');
+                tbody.innerHTML = '';
+                
+                if (teachersList.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 2rem; color: #888;">Aucun enseignant n\'a été ajouté à votre établissement.</td></tr>';
+                } else {
+                    teachersList.forEach((teacher, index) => {
+                        const tr = document.createElement('tr');
+                        const displaySubjects = Array.isArray(teacher.subjects) ? teacher.subjects.join(', ') : (teacher.subject || '-');
+                        tr.innerHTML = `
+                            <td><strong>${teacher.name}</strong></td>
+                            <td><span class="badge subject">${displaySubjects}</span></td>
+                            <td>${teacher.email}</td>
+                            <td><code style="background: rgba(0,0,0,0.05); padding: 0.2rem 0.5rem; border-radius: 4px;">${teacher.password}</code></td>
+                            <td><span class="badge active">Actif</span></td>
+                            <td>
+                                <button class="btn btn-outline btn-action" style="color: #dc3545; border-color: #dc3545;" onclick="deleteTeacher('${teacher._id}')">Retirer</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            }
+            
+            fetchTeachers();
+
+            window.deleteTeacher = async function(id) {
+                if(confirm("Confirmez-vous le retrait de cet enseignant ? Son compte sera désactivé.")) {
+                    try {
+                        await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                        fetchTeachers();
+                    } catch (err) {
+                        alert("Erreur lors du retrait.");
+                    }
+                }
+            }
+
+            document.getElementById('createTeacherForm')?.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const btn = this.querySelector('button[type="submit"]');
+                const originalText = btn.textContent;
+                
+                // Récupérer la matière sélectionnée
+                const dropdown = document.getElementById('subjectDropdown');
+                const selectedSubject = dropdown.value;
+                if (!selectedSubject) {
+                    alert("Veuillez sélectionner au moins une matière.");
+                    return;
+                }
+                const selectedSubjects = [selectedSubject];
+
+                const teacherData = {
+                    name: document.getElementById('teacherName').value,
+                    subjects: selectedSubjects,
+                    email: document.getElementById('teacherEmail').value,
+                    password: document.getElementById('teacherPassword').value,
+                    role: 'teacher',
+                    schoolId: schoolId
+                };
+                
+                btn.textContent = "Création du compte...";
+                btn.disabled = true;
+                
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(teacherData)
+                    });
+                    
+                    if (response.ok) {
+                        fetchTeachers();
+                        alert("Le profil de l'enseignant a été ajouté dans la base de données !");
+                        this.reset();
+                    } else {
+                        alert("Erreur lors de la création.");
+                    }
+                } catch (err) {
+                    alert("Erreur de connexion serveur.");
+                } finally {
+                    btn.textContent = originalText;
+                    btn.disabled = false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

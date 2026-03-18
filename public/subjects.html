@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Matières - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body {
+            background-color: var(--off-white);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            padding-top: 80px;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--white);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            height: calc(100vh - 80px);
+            overflow-y: auto;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 1rem 2rem;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: all var(--transition-fast);
+        }
+
+        .sidebar-menu li a:hover, .sidebar-menu li a.active {
+            background: var(--secondary-blue);
+            color: var(--primary-blue);
+            border-left: 4px solid var(--primary-blue);
+        }
+
+        .sidebar-icon {
+            margin-right: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .admin-section {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            margin-bottom: 2rem;
+        }
+
+        .admin-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* The Button Style */
+        .btn-new-subject {
+            width: 100%;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 14px 0 rgba(15, 98, 254, 0.3);
+            transition: all 0.2s;
+            margin-bottom: 2rem;
+        }
+
+        .btn-new-subject:hover {
+            background-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(15, 98, 254, 0.23);
+        }
+
+        .subjects-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .subjects-table th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--text-light);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            border-bottom: 1px solid var(--border-color);
+            background: #fcfcfc;
+        }
+
+        .subject-item {
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.2s;
+        }
+
+        .subject-item:hover {
+            background: #f8f9fa;
+        }
+
+        .subject-item td {
+            padding: 1.2rem 1rem;
+            font-weight: 500;
+        }
+
+        .delete-btn {
+            background: #fff5f5;
+            color: #e03131;
+            border: 1px solid #ffc9c9;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #ffc9c9;
+            color: #c92a2a;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 400px;
+            position: relative;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            margin-top: 0.5rem;
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">E</div>
+                EduPortal
+            </a>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span id="principalNavName" style="font-weight: 500;">Principal</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li><a href="subjects.html" class="active"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="dashboard-header">
+                <div class="welcome-text">
+                    <h1 style="font-size: 1.5rem; margin-bottom: 0.2rem;">Programme Académique</h1>
+                    <p>Gérez les matières enseignées dans votre établissement.</p>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <button class="btn-new-subject" onclick="showAddModal()">
+                    <span>➕</span> Ajouter une Nouvelle Matière
+                </button>
+
+                <div class="table-responsive">
+                    <table class="subjects-table">
+                        <thead>
+                            <tr>
+                                <th>Nom de la Matière</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectsList">
+                            <!-- Les matières chargées dynamiquement -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Ajout -->
+    <div id="addSubjectModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0;">Ajouter une Matière</h2>
+            <div class="form-group">
+                <label style="color: var(--text-muted); font-size: 0.9rem;">Nom de la matière scolaire</label>
+                <input type="text" id="subjectNameInput" class="form-control" placeholder="ex: Informatique">
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="btn" style="flex: 1; border: 1px solid var(--border-color); color: var(--text-light); background: white;" onclick="hideAddModal()">Annuler</button>
+                <button class="btn btn-primary" style="flex: 1;" onclick="submitSubject()">Créer la Matière</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = window.checkSession(['principal']);
+            if (!session) return;
+            const { userRole, currentName } = session;
+            
+            const currentPrincipalName = sessionStorage.getItem('current_logged_in_principal') || "Principal";
+            const currentSchoolName = sessionStorage.getItem('current_logged_in_school') || "votre établissement";
+            document.getElementById('principalNavName').textContent = currentPrincipalName + " (" + currentSchoolName + ")";
+
+            renderSubjects();
+        });
+
+        function renderSubjects() {
+            const subjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]');
+            const container = document.getElementById('subjectsList');
+            container.innerHTML = '';
+
+            if (subjects.length === 0) {
+                container.innerHTML = '<tr><td colspan="2" style="padding: 3rem; text-align: center; color: var(--text-light);">Aucune matière configurée. Cliquez sur le bouton ci-dessus pour commencer.</td></tr>';
+                return;
+            }
+
+            subjects.forEach((sub, index) => {
+                const tr = document.createElement('tr');
+                tr.className = 'subject-item';
+                tr.innerHTML = `
+                    <td>${sub}</td>
+                    <td style="text-align: right;">
+                        <button class="delete-btn" onclick="deleteSubject(${index})">Supprimer</button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+        }
+
+        function showAddModal() {
+            document.getElementById('addSubjectModal').style.display = 'flex';
+            document.getElementById('subjectNameInput').focus();
+        }
+
+        function hideAddModal() {
+            document.getElementById('addSubjectModal').style.display = 'none';
+            document.getElementById('subjectNameInput').value = '';
+        }
+
+        async function submitSubject() {
+            const input = document.getElementById('subjectNameInput');
+            const name = input.value.trim();
+            if (!name) return;
+
+            let subjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]');
+            if (subjects.includes(name)) {
+                alert("Cette matière existe déjà.");
+                return;
+            }
+
+            subjects.push(name);
+            await saveGlobalSettings(subjects);
+            hideAddModal();
+            renderSubjects();
+        }
+
+        async function deleteSubject(index) {
+            if (!confirm("Voulez-vous vraiment supprimer cette matière ?")) return;
+
+            let subjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]');
+            subjects.splice(index, 1);
+            await saveGlobalSettings(subjects);
+            renderSubjects();
+        }
+
+        async function saveGlobalSettings(newSubjects) {
+            // Update LocalStorage first for instant UI response
+            sessionStorage.setItem('school_subjects', JSON.stringify(newSubjects));
+
+            const schoolId = sessionStorage.getItem('current_school_id');
+            if (schoolId && schoolId !== 'static_school_id') {
+                try {
+                    // Get current classes to not overwrite them
+                    const classes = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+                    await fetch(`/api/schools/${schoolId}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ subjects: newSubjects, classes: classes })
+                    });
+                } catch (err) { console.error("Sync error:", err); }
+            }
+        }
+    </script>
+</body>
+</html>

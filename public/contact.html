@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .page-header {
+            background: var(--accent-blue);
+            color: var(--white);
+            padding: calc(80px + var(--spacing-xl)) 0 var(--spacing-xl);
+            text-align: center;
+        }
+
+        .page-header h1 {
+            color: var(--white);
+        }
+
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: -3rem; /* overlap header slightly */
+            position: relative;
+            z-index: 10;
+        }
+
+        .contact-info {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 3rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 20px 40px rgba(15, 98, 254, 0.2);
+            height: 100%;
+        }
+
+        .contact-info h3, .contact-info p, .contact-info a {
+            color: var(--white);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+
+        .info-icon {
+            font-size: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .contact-form-wrapper {
+            background: var(--white);
+            padding: 3rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(15, 98, 254, 0.1);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-message {
+            display: none;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            margin-top: 1rem;
+            font-weight: 500;
+        }
+
+        .form-message.success {
+            display: block;
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 900px) {
+            .contact-container {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                margin-top: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container navbar">
+            <a href="index.html" class="logo">
+                <div class="logo-icon">E</div>
+                EduPortal
+            </a>
+            <div class="menu-toggle">
+                <span></span><span></span><span></span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-link">Accueil</a>
+                <a href="about.html" class="nav-link">À propos</a>
+                <a href="services.html" class="nav-link">Services</a>
+                <a href="contact.html" class="nav-link active">Contact</a>
+                <a href="login.html" class="btn btn-primary" style="margin-left: 1rem;">Connexion</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Contactez-Nous</h1>
+            <p style="font-size: 1.2rem; max-width: 600px; margin: 0 auto;">
+                Notre équipe d'assistance est là pour répondre à toutes vos questions concernant les admissions, le portail des notes et l'administration.
+            </p>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <section class="section" style="padding-top: 0; padding-bottom: 6rem;">
+        <div class="container contact-container">
+            
+            <!-- Contact Info -->
+            <div class="contact-info">
+                <h3 style="margin-bottom: 2rem; font-size: 1.8rem;">Informations</h3>
+                
+                <div class="info-item">
+                    <div class="info-icon">📍</div>
+                    <div>
+                        <h4 style="color: white; margin-bottom: 0.2rem;">L'Établissement</h4>
+                        <p style="margin: 0;">123 Avenue de l'Éducation<br>75001 Paris, France</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">📞</div>
+                    <div>
+                        <h4 style="color: white; margin-bottom: 0.2rem;">Téléphone</h4>
+                        <p style="margin: 0;">Secrétariat : +33 1 23 45 67 89<br>Admissions : +33 1 23 45 67 90</p>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-icon">✉️</div>
+                    <div>
+                        <h4 style="color: white; margin-bottom: 0.2rem;">Email</h4>
+                        <p style="margin: 0;"><a href="mailto:contact@eduportal.com">contact@eduportal.com</a></p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 3rem; background: rgba(0,0,0,0.2); padding: 1.5rem; border-radius: var(--radius-md);">
+                    <h4 style="color: white; margin-bottom: 0.5rem;">Heures d'ouverture</h4>
+                    <p style="margin: 0;">Lundi - Vendredi : 8h00 - 18h00<br>Samedi : 8h00 - 12h00 (Sur RDV uniquement)</p>
+                </div>
+            </div>
+
+            <!-- Contact Form -->
+            <div class="contact-form-wrapper">
+                <h3 style="margin-bottom: 1.5rem;">Envoyez-nous un message</h3>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="name" class="form-label">Nom complet</label>
+                        <input type="text" id="name" class="form-control" placeholder="Jean Dupont" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email" class="form-label">Adresse Email</label>
+                        <input type="email" id="email" class="form-control" placeholder="jean.dupont@email.com" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="subject" class="form-label">Sujet</label>
+                        <select id="subject" class="form-control" required>
+                            <option value="" disabled selected>Choisissez un sujet</option>
+                            <option value="admission">Demande d'admission</option>
+                            <option value="portal">Problème avec le portail des notes (EduPortal)</option>
+                            <option value="general">Question générale</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message" class="form-label">Votre message</label>
+                        <textarea id="message" class="form-control" placeholder="Comment pouvons-nous vous aider ?" required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Envoyer le message</button>
+                    
+                    <div id="formSuccessMessage" class="form-message"></div>
+                </form>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div>
+                    <h3>EduPortal</h3>
+                    <p>La solution numérique de gestion scolaire qui connecte l'administration, les enseignants et les élèves.</p>
+                </div>
+                <div>
+                    <h3>Liens Rapides</h3>
+                    <ul>
+                        <li><a href="index.html">Accueil</a></li>
+                        <li><a href="about.html">À propos</a></li>
+                        <li><a href="services.html">Services</a></li>
+                        <li><a href="contact.html">Contact</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3>Contact</h3>
+                    <p>Email: contact@eduportal.com</p>
+                    <p>Téléphone: +33 1 23 45 67 89</p>
+                    <p>Adresse: 123 Avenue de l'Éducation, Paris</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 EduPortal. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
