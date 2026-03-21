@@ -10,14 +10,10 @@
     <style>
         body { background-color: var(--off-white); }
         .dashboard-layout { display: flex; min-height: 100vh; padding-top: 80px; }
-        .sidebar { width: 250px; background: var(--white); border-right: 1px solid var(--border-color); padding: 2rem 0; position: fixed; height: calc(100vh - 80px); overflow-y: auto; }
-        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
-        .sidebar-menu li a { display: flex; align-items: center; padding: 1rem 2rem; color: var(--text-dark); font-weight: 500; transition: all var(--transition-fast); }
-        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: var(--secondary-blue); color: var(--primary-blue); border-left: 4px solid var(--primary-blue); }
-        .sidebar-icon { margin-right: 1rem; font-size: 1.2rem; }
         .bulletin-container {
             background: white;
             padding: 2rem;
+            width: 95%;
             max-width: 1000px;
             margin: 0 auto;
             font-family: Arial, sans-serif;
@@ -25,6 +21,22 @@
             box-shadow: 0 0 10px rgba(0,0,0,0.1);
         }
 
+        @media screen and (max-width: 768px) {
+            .bulletin-container {
+                padding: 1rem;
+                width: 100%;
+                border: none;
+                box-shadow: none;
+            }
+            .student-info-grid {
+                grid-template-columns: 1fr 1fr !important;
+            }
+            .bulletin-header-wrapper {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+        }
         .bulletin-header-wrapper {
             display: flex;
             justify-content: space-between;
@@ -304,12 +316,22 @@
 </head>
 <body>
     <header class="header">
-        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
-            <a href="index.html" class="logo">
-                <div class="logo-icon">E</div> EduPortal
-            </a>
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span id="navInfo" style="font-weight: 500;">Utilisateur</span>
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">E</div>
+                    <span>EduPortal</span>
+                </a>
+            </div>
+            
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Principal</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
                 <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
             </div>
         </div>
@@ -341,12 +363,24 @@
         <aside class="sidebar">
             <ul class="sidebar-menu">
                 <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
-                <li id="menu-teachers" style="display: none;"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
-                <li id="menu-students" style="display: none;"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
-                <li id="menu-subjects" style="display: none;"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
-                <li id="menu-grades" style="display: none;"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
                 <li id="menu-bulletins"><a href="bulletins.html" class="active"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
-                <li id="menu-settings" style="display: none;"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
             </ul>
         </aside>
 
@@ -565,8 +599,17 @@
             const session = window.checkSession(['principal']); // Restricted to principal view
             if (!session) return;
             const { userRole, currentName } = session;
+
+            const schoolName = sessionStorage.getItem('current_logged_in_school') || "ÉTABLISSEMENT PRIVÉ";
             
-            document.getElementById('navInfo').textContent = `${currentName} - Principal`;
+            const navNameElem = document.getElementById('principalNavName');
+            if (navNameElem) navNameElem.textContent = `${currentName} - Principal`;
+            
+            const profileImgElem = document.getElementById('principalProfileImg');
+            const savedPhotoUrl = sessionStorage.getItem('principal_profile_photo');
+            if (savedPhotoUrl && profileImgElem) {
+                profileImgElem.src = savedPhotoUrl;
+            }
 
             if (userRole === 'principal') {
                 if (document.getElementById('menu-teachers')) document.getElementById('menu-teachers').style.display = 'block';
@@ -588,13 +631,19 @@
             });
 
             let allStudents = [];
-            async function fetchAllStudents() {
+            let allTeachers = [];
+
+            async function fetchData() {
                 try {
-                    const res = await fetch('/api/students');
-                    allStudents = await res.json();
+                    const [studentsRes, teachersRes] = await Promise.all([
+                        fetch('/api/students'),
+                        fetch('/api/teachers')
+                    ]);
+                    allStudents = await studentsRes.json();
+                    allTeachers = await teachersRes.json();
                 } catch(e) { console.error(e); }
             }
-            await fetchAllStudents();
+            await fetchData();
 
             selectClass.addEventListener('change', () => {
                 const filtered = allStudents.filter(s => s.class === selectClass.value);
@@ -633,17 +682,9 @@
                     const className = selectClass.value;
                     if (!className) return alert("Sélectionnez d'abord une classe.");
                     
-                    const classStudents = allStudents.filter(s => s.class === className);
-                    const printSelect = document.getElementById('printStudentSelect');
-                    printSelect.innerHTML = '<option value=""></option>';
-                    classStudents.forEach(s => {
-                        const opt = document.createElement('option');
-                        opt.value = s._id;
-                        opt.textContent = s.name;
-                        printSelect.appendChild(opt);
-                    });
-                    
-                    document.getElementById('printModal').style.display = 'flex';
+                    // Lancer l'impression automatique pour toute la classe
+                    console.log("Impression automatique pour la classe :", className);
+                    printAllBulletins();
                 } else if (action === 'save') {
                     alert("Les conseils de classe ont été sauvegardés !");
                 } else if (action === 'excel') {
@@ -711,7 +752,7 @@
                 if (!printContainer) {
                     printContainer = document.createElement('div');
                     printContainer.id = 'printAllBulletinsContainer';
-                    document.querySelector('.main-content').appendChild(printContainer);
+                    document.body.appendChild(printContainer);
                 }
                 printContainer.innerHTML = '';
                 printContainer.style.display = 'block';
@@ -742,13 +783,33 @@
                     printContainer.appendChild(clone);
                 }
 
-                // Small delay to ensure rendering happens before printing triggers
-                setTimeout(() => {
+                // Ajouter la barre d'outils d'aperçu
+                const toolbar = document.createElement('div');
+                toolbar.className = 'no-print';
+                toolbar.style = 'position:fixed; top:20px; right:20px; background:white; padding:15px; border-radius:8px; box-shadow:0 4px 15px rgba(0,0,0,0.2); z-index:10001; display:flex; gap:10px; border:1px solid #ddd;';
+                toolbar.innerHTML = `
+                    <button id="btnConfirmPrint" style="background:#1565c0; color:white; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">🖨️ Confirmer l'impression</button>
+                    <button id="btnClosePreview" style="background:#f44336; color:white; border:none; padding:10px 20px; border-radius:6px; cursor:pointer; font-weight:bold;">✕ Annuler / Retour</button>
+                `;
+                printContainer.prepend(toolbar);
+
+                // Masquer le layout principal pour l'aperçu
+                document.querySelector('.dashboard-layout').style.display = 'none';
+                document.querySelector('.header').style.display = 'none';
+                document.body.style.backgroundColor = 'white';
+
+                document.getElementById('btnConfirmPrint').onclick = () => {
                     window.print();
-                    
-                    // Cleanup and restore
+                };
+
+                document.getElementById('btnClosePreview').onclick = () => {
                     printContainer.style.display = 'none';
                     printContainer.innerHTML = '';
+                    document.querySelector('.dashboard-layout').style.display = 'flex';
+                    document.querySelector('.header').style.display = 'block';
+                    document.body.style.backgroundColor = '';
+                    
+                    // Restore original containers
                     document.getElementById('classTableContainer').style.display = prevC;
                     document.getElementById('bulletinContent').style.display = prevB;
                     document.getElementById('noDataMessage').style.display = prevN;
@@ -756,7 +817,7 @@
                     if (currentStudentIdToView && prevB === 'block') {
                         renderBulletin(currentStudentIdToView);
                     }
-                }, 500);
+                };
             }
 
             selectTrimester.addEventListener('change', () => {
@@ -905,7 +966,27 @@
 
                 // Get all possible school subjects
                 const schoolSubjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]');
+                const classStudents = allStudents.filter(s => s.class === student.class);
                 
+                // Pre-calculate class-wide stats for this trimester
+                const subjectStats = {};
+                schoolSubjects.forEach(subject => {
+                    const allAverages = classStudents
+                        .map(s => s.grades.find(g => g.subject === subject && g.trimester === trimester))
+                        .filter(g => g && g.average)
+                        .map(g => parseFloat(g.average));
+                    
+                    if (allAverages.length > 0) {
+                        subjectStats[subject] = {
+                            max: Math.max(...allAverages).toFixed(2),
+                            min: Math.min(...allAverages).toFixed(2),
+                            all: allAverages.sort((a, b) => b - a)
+                        };
+                    } else {
+                        subjectStats[subject] = { max: '-', min: '-', all: [] };
+                    }
+                });
+
                 let totalAvg = 0;
                 let subjectsWithAvg = 0;
 
@@ -914,36 +995,73 @@
                     const tr = document.createElement('tr');
                     
                     const avg = grade.average ? parseFloat(grade.average) : null;
+                    const stats = subjectStats[subject];
+                    
+                    let rank = '-';
                     if (avg !== null) {
                         totalAvg += avg;
                         subjectsWithAvg++;
+                        // Calculate rank in subject
+                        const rankIdx = stats.all.indexOf(avg) + 1;
+                        rank = rankIdx + (rankIdx === 1 ? 'er' : 'e') + '/' + stats.all.length;
                     }
 
-                    // Mock data for RANG, MN+, MN-. Real app would calculate this from all students.
-                    // Here we just use random/static mock values for the visual layout
-                    const mockRank = avg ? Math.floor(Math.random() * 20 + 1) + 'e/34' : '-';
-                    const mockMnPlus = avg ? (avg + Math.random() * 2 > 20 ? 20 : (avg + Math.random() * 2)).toFixed(2) : '-';
-                    const mockMnMinus = avg ? (avg - Math.random() * 5 < 0 ? 0 : (avg - Math.random() * 5)).toFixed(2) : '-';
-                    let coef = avg ? 1 : '';
+                    const currentTeacher = allTeachers.find(t => t._id === grade.teacherId);
+                    const teacherName = currentTeacher ? `${currentTeacher.gender === 'F' ? 'Mme' : 'Mr'} ${currentTeacher.name}` : '';
 
                     tr.innerHTML = `
-                        <td class="subject-col">${subject.toUpperCase()}</td>
-                        <td>${coef}</td>
+                        <td class="subject-col">
+                            ${subject.toUpperCase()}
+                            ${teacherName ? `<small style="display:block; color:#666; font-size:0.7rem;">${teacherName}</small>` : ''}
+                        </td>
+                        <td>1</td>
                         <td class="moy-col">${grade.average || '-'}</td>
-                        <td>${mockRank}</td>
-                        <td style="color:#d32f2f;">${mockMnPlus}</td>
-                        <td style="color:#d32f2f;">${mockMnMinus}</td>
+                        <td>${rank}</td>
+                        <td style="color:#d32f2f;">${stats.max}</td>
+                        <td style="color:#d32f2f;">${stats.min}</td>
                         <td class="obs-col">${grade.comment || '-'}</td>
                     `;
                     tbody.appendChild(tr);
                 });
 
-                const finalAvg = subjectsWithAvg > 0 ? (totalAvg / subjectsWithAvg).toFixed(2) : "00.00";
-                document.getElementById('disp-globalAvg').textContent = finalAvg;
+                const finalAvg = subjectsWithAvg > 0 ? (totalAvg / subjectsWithAvg) : null;
+                const mge = finalAvg !== null ? finalAvg.toFixed(2) : "00.00";
                 
+                // Calculate general averages for all class students to determine rank and class average
+                const classAverages = classStudents.map(s => {
+                    const studentAverages = schoolSubjects
+                        .map(sub => s.grades.find(g => g.subject === sub && g.trimester === trimester))
+                        .filter(g => g && g.average)
+                        .map(g => parseFloat(g.average));
+                    
+                    if (studentAverages.length > 0) {
+                        return studentAverages.reduce((a, b) => a + b, 0) / studentAverages.length;
+                    }
+                    return null;
+                }).filter(avg => avg !== null);
+
+                const mgc = classAverages.length > 0 ? (classAverages.reduce((a, b) => a + b, 0) / classAverages.length).toFixed(2) : '-';
+                
+                let generalRank = '-';
+                if (finalAvg !== null) {
+                    const sortedAverages = [...classAverages].sort((a, b) => b - a);
+                    const rIdx = sortedAverages.indexOf(finalAvg) + 1;
+                    generalRank = rIdx + (rIdx === 1 ? 'er' : 'e') + '/' + classAverages.length;
+                }
+
+                document.getElementById('disp-mgc').textContent = mgc;
+                document.getElementById('disp-globalAvg').textContent = mge;
+                document.getElementById('disp-rank').textContent = generalRank;
+
+                // Dynamically update bulletin titles
+                const bullTitle = trimester === 1 ? '1er BULLETIN' : (trimester === 2 ? '2e BULLETIN' : '3e BULLETIN');
+                document.querySelectorAll('.appreciation-content strong').forEach((el, idx) => {
+                    if (idx === 0) el.textContent = bullTitle;
+                });
+
                 let councilComment = "-";
-                if (subjectsWithAvg > 0) {
-                     let avgVal = parseFloat(finalAvg);
+                if (finalAvg !== null) {
+                     let avgVal = finalAvg;
                      if (avgVal >= 16) councilComment = "Excellent trimestre. Félicitations !";
                      else if (avgVal >= 14) councilComment = "Très bon trimestre. Continuez ainsi.";
                      else if (avgVal >= 12) councilComment = "Bon trimestre. Travail régulier.";

@@ -34,21 +34,6 @@
             margin: 0;
         }
 
-        .sidebar-menu li a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 2rem;
-            color: var(--text-dark);
-            font-weight: 500;
-            transition: all var(--transition-fast);
-        }
-
-        .sidebar-menu li a:hover, .sidebar-menu li a.active {
-            background: var(--secondary-blue);
-            color: var(--primary-blue);
-            border-left: 4px solid var(--primary-blue);
-        }
-
         .sidebar-icon {
             margin-right: 1rem;
             font-size: 1.2rem;
@@ -141,7 +126,7 @@
 
         /* Modal Styles */
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: white; padding: 2rem; border-radius: 12px; width: 450px; position: relative; }
+        .modal-content { background: white; padding: 1.5rem; border-radius: 12px; width: 520px; position: relative; max-width: 95%; box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
         .close-modal { position: absolute; top: 1rem; right: 1rem; cursor: pointer; font-size: 1.5rem; }
         .class-tag { display: inline-flex; align-items: center; background: var(--secondary-blue); color: var(--primary-blue); padding: 0.3rem 0.6rem; border-radius: 20px; margin: 0.2rem; font-size: 0.85rem; font-weight: 600; }
         .class-tag .remove { margin-left: 0.5rem; cursor: pointer; color: #dc3545; }
@@ -153,10 +138,46 @@
         .tab-content { display: none; }
         .tab-content.active { display: block; }
 
-        .subject-checklist { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: var(--radius-md); max-height: 120px; overflow-y: auto; }
-        .subject-item { display: flex; align-items: center; gap: 0.4rem; background: var(--off-white); padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.85rem; cursor: pointer; border: 1px solid transparent; }
-        .subject-item:hover { border-color: var(--primary-blue); opacity: 0.8; }
-        .subject-item input { cursor: pointer; }
+        .subject-checklist { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); 
+            gap: 0.5rem; 
+            padding: 0.6rem; 
+            border: 1px solid var(--border-color); 
+            border-radius: var(--radius-md); 
+            background: #fbfbfb;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .subject-item { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            gap: 0.6rem; 
+            background: white; 
+            padding: 0.75rem 1rem; 
+            border-radius: 12px; 
+            font-size: 0.95rem; 
+            font-weight: 500;
+            cursor: pointer; 
+            border: 1px solid #e0e0e0;
+            transition: all 0.2s ease;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
+            user-select: none;
+        }
+        .subject-item:hover { 
+            border-color: var(--primary-blue); 
+            background: #f0f7ff;
+            transform: translateY(-1px);
+        }
+        .subject-item input { display: none; }
+        .subject-item.selected { 
+            background: var(--primary-blue); 
+            color: white; 
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 10px rgba(21, 101, 192, 0.2);
+        }
         
         .badge {
             padding: 0.3rem 0.6rem;
@@ -201,14 +222,21 @@
 
     <!-- Header Navigation -->
     <header class="header">
-        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
-            <a href="index.html" class="logo">
-                <div class="logo-icon">E</div>
-                EduPortal
-            </a>
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">E</div>
+                    <span>EduPortal</span>
+                </a>
+            </div>
             
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span id="principalNavName" style="font-weight: 500;">Principal</span>
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Principal</span>
                 <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
                 <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
             </div>
@@ -220,55 +248,67 @@
         <aside class="sidebar">
             <ul class="sidebar-menu">
                 <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
-                <li><a href="teachers.html" class="active"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
-                <li><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
-                <li><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
-                <li><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-teachers"><a href="teachers.html" class="active"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
                 <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
             </ul>
         </aside>
 
-        <!-- Settings Modal (Class & Subject Management) -->
-        <div id="settingsModal" class="modal">
-            <div class="modal-content" style="width: 550px;">
-                <span class="close-modal" onclick="closeSettingsModal()">&times;</span>
-                <h2 style="margin-bottom: 0.5rem; font-size: 1.3rem;">Configuration de l'Établissement</h2>
-                <p style="font-size: 0.9rem; color: #666; margin-bottom: 1.5rem;">Gérez la structure et le programme de votre école.</p>
-                
-                <div class="modal-tabs">
-                    <div class="modal-tab active" onclick="switchTab('classes')">Classes</div>
-                    <div class="modal-tab" onclick="switchTab('subjects')">Matières</div>
-                </div>
-
-                <!-- Tab: Classes -->
-                <div id="tab-classes" class="tab-content active">
-                    <div id="currentClassesList" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
-                        <!-- Liste des classes -->
-                    </div>
-                    <div class="form-group">
-                        <label>Ajouter une nouvelle classe</label>
-                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                            <input type="text" id="newClassName" class="form-control" placeholder="ex: 10ème A">
-                            <button class="btn btn-primary" onclick="addClass()">Ajouter</button>
+        <!-- Settings Modal is now centralized in script.js -->
+        
+        <!-- Edit Teacher Modal -->
+        <div id="editTeacherModal" class="modal">
+            <div class="modal-content" style="width: 500px;">
+                <span class="close-modal" onclick="closeEditModal()">&times;</span>
+                <h2 style="font-size: 1.2rem; margin-bottom: 1.2rem;">Modifier l'Enseignant</h2>
+                <form id="editTeacherForm">
+                    <input type="hidden" id="editTeacherId">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 0.8rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.85rem;">Nom Complet</label>
+                            <input type="text" id="editTeacherName" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.85rem;" required>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.85rem;">Genre (Mr/Mme)</label>
+                            <select id="editTeacherGender" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.85rem;">
+                                <option value="M">Mr (Masculin)</option>
+                                <option value="F">Mme (Féminin)</option>
+                            </select>
                         </div>
                     </div>
-                </div>
-
-                <!-- Tab: Subjects -->
-                <div id="tab-subjects" class="tab-content">
-                    <div id="currentSubjectsList" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
-                        <!-- Liste des matières -->
-                    </div>
-                    <div class="form-group">
-                        <label>Ajouter une nouvelle matière</label>
-                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                            <input type="text" id="newSubjectName" class="form-control" placeholder="ex: Physique-Chimie">
-                            <button class="btn btn-primary" onclick="addSubject()">Ajouter</button>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.85rem;">Matières Assignées (Max 3)</label>
+                            <div id="editSubjectChecklist" class="subject-checklist"></div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label style="font-size: 0.85rem;">Classes Assignées (Max 3)</label>
+                            <div id="editClassChecklist" class="subject-checklist"></div>
                         </div>
                     </div>
-                </div>
-
-                <button class="btn btn-primary" style="width: 100%; margin-top: 2rem;" onclick="saveSettings()">Enregistrer les modifications</button>
+                   <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="font-size: 0.85rem;">Réinitialiser le Mot de Passe</label>
+                        <div class="password-wrapper">
+                            <input type="text" id="editTeacherPassword" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.85rem;" placeholder="Nouveau mot de passe">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.6rem;">Mettre à jour</button>
+                </form>
             </div>
         </div>
 
@@ -291,27 +331,40 @@
                 </div>
                 
                 <form id="createTeacherForm">
-                    <div class="form-grid">
+                    <div class="form-grid" style="gap: 1rem;">
                         <div class="form-group">
-                            <label>Nom Complet</label>
-                            <input type="text" id="teacherName" class="form-control" placeholder="ex: Ahmed Farax" required>
+                            <label style="font-size: 0.85rem;">Nom Complet</label>
+                            <input type="text" id="teacherName" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.85rem;" placeholder="ex: Ahmed Farax" required>
                         </div>
-                         <div class="form-group">
-                            <label>Matière Enseignée</label>
-                            <select id="subjectDropdown" class="form-control" required>
-                                <option value="" disabled selected>Sélectionnez une matière...</option>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem;">Genre (Mr/Mme)</label>
+                            <select id="teacherGender" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.85rem;">
+                                <option value="M">Mr (Masculin)</option>
+                                <option value="F">Mme (Féminin)</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label>Adresse Email de Connexion</label>
-                            <input type="email" id="teacherEmail" class="form-control" placeholder="ex: ahmed.f@eduportal.com" required>
+                        <div class="form-group" style="grid-column: 1 / 2;">
+                            <label style="font-size: 0.85rem;">Matières Enseignées (Max 3)</label>
+                            <div id="subjectChecklist" class="subject-checklist">
+                                <!-- Checkboxes for subjects -->
+                            </div>
+                        </div>
+                        <div class="form-group" style="grid-column: 2 / 3;">
+                            <label style="font-size: 0.85rem;">Classes Assignées (Max 3)</label>
+                            <div id="classChecklist" class="subject-checklist">
+                                <!-- Checkboxes for classes -->
+                            </div>
                         </div>
                         <div class="form-group">
-                            <label>Mot de Passe Initial</label>
-                            <input type="text" id="teacherPassword" class="form-control" value="Prof2026!" required>
+                            <label style="font-size: 0.85rem;">Adresse Email de Connexion</label>
+                            <input type="email" id="teacherEmail" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.85rem;" placeholder="ex: ahmed.f@eduportal.com" required>
                         </div>
-                        <div class="form-group" style="display: flex; align-items: flex-end; grid-column: span 2;">
-                            <button type="submit" class="btn btn-primary" style="width: 100%;">Créer le compte enseignant</button>
+                        <div class="form-group">
+                            <label style="font-size: 0.85rem;">Mot de Passe Initial</label>
+                            <input type="text" id="teacherPassword" class="form-control" style="padding: 0.4rem 0.6rem; font-size: 0.85rem;" value="Prof2026!" required>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end; grid-column: span 2; margin-top: 0.5rem;">
+                            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.6rem;">Créer le compte enseignant</button>
                         </div>
                     </div>
                 </form>
@@ -324,19 +377,19 @@
                 </div>
                 
                 <div class="table-responsive">
-                    <table class="table">
+                    <table id="teachersTable" class="teachers-table">
                         <thead>
                             <tr>
-                                <th>Nom</th>
-                                <th>Matière</th>
-                                <th>Email (Identifiant)</th>
-                                <th>Mot de passe</th>
-                                <th>Statut</th>
+                                <th>Prénom & Nom</th>
+                                <th>Matières</th>
+                                <th>Classes</th>
+                                <th>Email</th>
+                                <th>Mot de Passe</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="teachersTableBody">
-                            <!-- Les enseignants ajoutés apparaîtront ici -->
+                            <!-- Liste des enseignants -->
                         </tbody>
                     </table>
                 </div>
@@ -365,23 +418,7 @@
             let localClasses = [...schoolClasses];
             let localSubjects = [...schoolSubjects];
 
-            window.switchTab = function(tab) {
-                document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                event.target.classList.add('active');
-                document.getElementById(`tab-${tab}`).classList.add('active');
-            }
-
-            window.openSettingsModal = function() {
-                renderClassTags();
-                renderSubjectTags();
-                document.getElementById('settingsModal').style.display = 'flex';
-                setTimeout(() => document.getElementById('newClassName').focus(), 100);
-            }
-
-            window.closeSettingsModal = function() {
-                document.getElementById('settingsModal').style.display = 'none';
-            }
+            // Modal logic is now handled by script.js
 
             function renderClassTags() {
                 const list = document.getElementById('currentClassesList');
@@ -419,23 +456,39 @@
                 }
             }
 
-            // Populate the Teacher Registration dropdown
-            function populateSubjectDropdown() {
-                const dropdown = document.getElementById('subjectDropdown');
-                if (!dropdown) return;
-                dropdown.innerHTML = '<option value="" disabled selected>Sélectionnez une matière...</option>';
-                if (schoolSubjects.length === 0) {
-                    dropdown.innerHTML = '<option value="" disabled selected>Veuillez définir des matières dans les Paramètres ⚙️</option>';
-                    return;
+            // Populate the Teacher Registration dropdowns
+            // Populate the Teacher Registration lists
+            function populateRegistrationLists() {
+                const subChecklist = document.getElementById('subjectChecklist');
+                const classList = document.getElementById('classChecklist');
+                
+                if (subChecklist) {
+                    subChecklist.innerHTML = '';
+                    if (schoolSubjects.length === 0) {
+                        subChecklist.innerHTML = '<p style="color:#888; font-size:0.8rem;">Aucune matière définie.</p>';
+                    }
+                    schoolSubjects.forEach(sub => {
+                        const label = document.createElement('label');
+                        label.className = 'subject-item';
+                        label.innerHTML = `<input type="checkbox" name="teacherSubjects" value="${sub}" onchange="limitSelection('teacherSubjects', 3); toggleChip(this)"> <span>${sub}</span>`;
+                        subChecklist.appendChild(label);
+                    });
                 }
-                schoolSubjects.forEach(sub => {
-                    const option = document.createElement('option');
-                    option.value = sub;
-                    option.textContent = sub;
-                    dropdown.appendChild(option);
-                });
+
+                if (classList) {
+                    classList.innerHTML = '';
+                    if (schoolClasses.length === 0) {
+                        classList.innerHTML = '<p style="color:#888; font-size:0.8rem;">Aucune classe définie.</p>';
+                    }
+                    schoolClasses.forEach(cls => {
+                        const label = document.createElement('label');
+                        label.className = 'subject-item';
+                        label.innerHTML = `<input type="checkbox" name="teacherClasses" value="${cls}" onchange="limitSelection('teacherClasses', 3); toggleChip(this)"> <span>${cls}</span>`;
+                        classList.appendChild(label);
+                    });
+                }
             }
-            populateSubjectDropdown();
+            populateRegistrationLists();
 
             window.removeClass = function(index) {
                 localClasses.splice(index, 1);
@@ -524,15 +577,25 @@
             // --- Teachers Logic ---
             const API_URL = '/api/teachers';
             let teachersList = [];
-            const schoolId = sessionStorage.getItem('current_school_id'); // Ensure schoolId is available for teacher creation
+            const schoolId = sessionStorage.getItem('current_school_id') || '507f1f77bcf86cd799439011'; // Ensure schoolId is available for teacher creation
 
             async function fetchTeachers() {
                 try {
-                    const response = await fetch(API_URL);
-                    teachersList = await response.json();
-                    renderTeachers();
+                    const response = await fetch(`${API_URL}?schoolId=${schoolId}`);
+                    const data = await response.json();
+                    
+                    if (Array.isArray(data)) {
+                        teachersList = data;
+                        renderTeachers();
+                    } else {
+                        console.error("Format de données invalide:", data);
+                        teachersList = [];
+                        renderTeachers();
+                    }
                 } catch (err) {
                     console.error("Erreur chargement enseignants:", err);
+                    teachersList = [];
+                    renderTeachers();
                 }
             }
 
@@ -545,14 +608,17 @@
                 } else {
                     teachersList.forEach((teacher, index) => {
                         const tr = document.createElement('tr');
+                        const prefix = teacher.gender === 'F' ? 'Mme' : 'Mr';
                         const displaySubjects = Array.isArray(teacher.subjects) ? teacher.subjects.join(', ') : (teacher.subject || '-');
+                        const displayClasses = Array.isArray(teacher.classes) ? teacher.classes.join(', ') : '-';
                         tr.innerHTML = `
-                            <td><strong>${teacher.name}</strong></td>
+                            <td><strong>${prefix} ${teacher.name}</strong></td>
                             <td><span class="badge subject">${displaySubjects}</span></td>
+                            <td><span class="badge" style="background:#f0f0f0;">${displayClasses}</span></td>
                             <td>${teacher.email}</td>
-                            <td><code style="background: rgba(0,0,0,0.05); padding: 0.2rem 0.5rem; border-radius: 4px;">${teacher.password}</code></td>
-                            <td><span class="badge active">Actif</span></td>
+                            <td><code style="background: #f8f9fa; padding: 0.2rem 0.4rem; border-radius: 4px; border: 1px solid #eee;">${teacher.password}</code></td>
                             <td>
+                                <button class="btn btn-outline btn-action" onclick="openEditModal('${teacher._id}')">Modifier</button>
                                 <button class="btn btn-outline btn-action" style="color: #dc3545; border-color: #dc3545;" onclick="deleteTeacher('${teacher._id}')">Retirer</button>
                             </td>
                         `;
@@ -579,18 +645,32 @@
                 const btn = this.querySelector('button[type="submit"]');
                 const originalText = btn.textContent;
                 
-                // Récupérer la matière sélectionnée
-                const dropdown = document.getElementById('subjectDropdown');
-                const selectedSubject = dropdown.value;
-                if (!selectedSubject) {
+                // Récupérer les matières sélectionnées
+                const selectedSubjects = Array.from(document.querySelectorAll('input[name="teacherSubjects"]:checked')).map(cb => cb.value);
+                if (selectedSubjects.length === 0) {
                     alert("Veuillez sélectionner au moins une matière.");
                     return;
                 }
-                const selectedSubjects = [selectedSubject];
+                if (selectedSubjects.length > 3) {
+                    alert("Un enseignant ne peut pas avoir plus de 3 matières.");
+                    return;
+                }
+                // Récupérer les classes sélectionnées
+                const selectedClasses = Array.from(document.querySelectorAll('input[name="teacherClasses"]:checked')).map(cb => cb.value);
+                if (selectedClasses.length === 0) {
+                    alert("Veuillez sélectionner au moins une classe.");
+                    return;
+                }
+                if (selectedClasses.length > 3) {
+                    alert("Un enseignant ne peut pas avoir plus de 3 classes.");
+                    return;
+                }
 
                 const teacherData = {
                     name: document.getElementById('teacherName').value,
+                    gender: document.getElementById('teacherGender').value,
                     subjects: selectedSubjects,
+                    classes: selectedClasses,
                     email: document.getElementById('teacherEmail').value,
                     password: document.getElementById('teacherPassword').value,
                     role: 'teacher',
@@ -612,7 +692,8 @@
                         alert("Le profil de l'enseignant a été ajouté dans la base de données !");
                         this.reset();
                     } else {
-                        alert("Erreur lors de la création.");
+                        const errorData = await response.json();
+                        alert("Erreur lors de la création : " + (errorData.message || "Erreur inconnue"));
                     }
                 } catch (err) {
                     alert("Erreur de connexion serveur.");
@@ -621,6 +702,95 @@
                     btn.disabled = false;
                 }
             });
+
+            // Edit Logic
+            window.openEditModal = function(id) {
+                const teacher = teachersList.find(t => t._id === id);
+                if (!teacher) return;
+
+                document.getElementById('editTeacherId').value = id;
+                document.getElementById('editTeacherName').value = teacher.name;
+                document.getElementById('editTeacherGender').value = teacher.gender || 'M';
+                
+                // Populate Checklists
+                const subChecklist = document.getElementById('editSubjectChecklist');
+                subChecklist.innerHTML = '';
+                schoolSubjects.forEach(sub => {
+                    const label = document.createElement('label');
+                    const checked = (teacher.subjects && teacher.subjects.includes(sub));
+                    label.className = `subject-item ${checked ? 'selected' : ''}`;
+                    label.innerHTML = `<input type="checkbox" name="editTeacherSubjects" value="${sub}" ${checked ? 'checked' : ''} onchange="limitSelection('editTeacherSubjects', 3); toggleChip(this)"> <span>${sub}</span>`;
+                    subChecklist.appendChild(label);
+                });
+
+                const classList = document.getElementById('editClassChecklist');
+                classList.innerHTML = '';
+                schoolClasses.forEach(cls => {
+                    const label = document.createElement('label');
+                    const checked = teacher.classes.includes(cls);
+                    label.className = `subject-item ${checked ? 'selected' : ''}`;
+                    label.innerHTML = `<input type="checkbox" name="editTeacherClasses" value="${cls}" ${checked ? 'checked' : ''} onchange="limitSelection('editTeacherClasses', 3); toggleChip(this)"> <span>${cls}</span>`;
+                    classList.appendChild(label);
+                });
+                
+                document.getElementById('editTeacherPassword').value = teacher.password;
+
+                document.getElementById('editTeacherModal').style.display = 'flex';
+            }
+
+            window.closeEditModal = function() {
+                document.getElementById('editTeacherModal').style.display = 'none';
+            }
+
+            document.getElementById('editTeacherForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const id = document.getElementById('editTeacherId').value;
+                const name = document.getElementById('editTeacherName').value;
+                const gender = document.getElementById('editTeacherGender').value;
+                const subjects = Array.from(document.querySelectorAll('input[name="editTeacherSubjects"]:checked')).map(cb => cb.value);
+                const classes = Array.from(document.querySelectorAll('input[name="editTeacherClasses"]:checked')).map(cb => cb.value);
+                const password = document.getElementById('editTeacherPassword').value;
+
+                if (subjects.length === 0) return alert("Sélectionnez au moins une matière.");
+                if (subjects.length > 3) return alert("Maximum 3 matières.");
+                if (classes.length === 0) return alert("Sélectionnez au moins une classe.");
+                if (classes.length > 3) return alert("Maximum 3 classes.");
+
+                try {
+                    const res = await fetch(`${API_URL}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, gender, subjects, classes, password })
+                    });
+                    if (res.ok) {
+                        alert("Profil mis à jour !");
+                        closeEditModal();
+                        fetchTeachers();
+                    }
+                } catch (err) { alert("Erreur de mise à jour."); }
+            });
+
+            window.limitSelection = function(name, limit) {
+                const checkboxes = document.querySelectorAll(`input[name="${name}"]`);
+                const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
+                
+                if (checked.length >= limit) {
+                    checkboxes.forEach(cb => {
+                        if (!cb.checked) cb.disabled = true;
+                    });
+                } else {
+                    checkboxes.forEach(cb => cb.disabled = false);
+                }
+            };
+
+            window.toggleChip = function(input) {
+                const label = input.parentElement;
+                if (input.checked) {
+                    label.classList.add('selected');
+                } else {
+                    label.classList.remove('selected');
+                }
+            };
         });
     </script>
 </body>

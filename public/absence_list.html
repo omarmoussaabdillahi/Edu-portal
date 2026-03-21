@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste des Absences - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body { background-color: var(--off-white); }
+        .main-content { flex: 1; margin-left: 250px; padding: 2rem; }
+        
+        .page-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+        .page-header .icon { font-size: 2rem; }
+
+        .card { background: var(--white); padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid var(--border-color); margin-bottom: 2rem; }
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-control { padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; }
+
+        .attendance-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .attendance-table th, .attendance-table td { padding: 1rem; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .attendance-table th { background: #f8f9fa; font-weight: 700; color: var(--text-dark); text-transform: uppercase; font-size: 0.8rem; }
+        
+        .status-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .status-absent { background: #fff5f5; color: #c53030; }
+        .status-justified { background: #e6fffa; color: #2c7a7b; }
+
+        .btn-action { padding: 0.5rem; background: none; border: none; cursor: pointer; font-size: 1.1rem; filter: grayscale(1); transition: filter 0.2s; }
+        .btn-action:hover { filter: grayscale(0); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+                <a href="index.html" class="logo"><div class="logo-icon">E</div><span>EduPortal</span></a>
+            </div>
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Chargement...</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu open">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html" class="active"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <span class="icon">📜</span>
+                <h1>Historique des Absences</h1>
+            </div>
+
+            <div class="card">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label>Classe</label>
+                        <select id="filterClass" class="form-control">
+                            <option value="">Toutes les classes</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Trimestre</label>
+                        <select id="filterTrimester" class="form-control">
+                            <option value="1">Trimestre 1</option>
+                            <option value="2">Trimestre 2</option>
+                            <option value="3">Trimestre 3</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rechercher Élève</label>
+                        <input type="text" id="searchStudent" class="form-control" placeholder="Nom de l'élève...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-responsive">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Élève</th>
+                                <th>Classe</th>
+                                <th>Statut</th>
+                                <th>Commentaire</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="absencesBody">
+                            <!-- Dummy data for preview -->
+                            <tr>
+                                <td>22/03/2026</td>
+                                <td><strong>DIALLO AMADOU</strong></td>
+                                <td>9ème 1</td>
+                                <td><span class="status-badge status-absent">Absent</span></td>
+                                <td>Malade</td>
+                                <td>
+                                    <button class="btn-action" title="Justifier">✅</button>
+                                    <button class="btn-action" title="Supprimer">🗑️</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>21/03/2026</td>
+                                <td><strong>BA SOULEYMANE</strong></td>
+                                <td>10ème SM</td>
+                                <td><span class="status-badge status-justified">Justifié</span></td>
+                                <td>Rendez-vous médical</td>
+                                <td>
+                                    <button class="btn-action" title="Modifier">✏️</button>
+                                    <button class="btn-action" title="Supprimer">🗑️</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let allAbsences = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = window.checkSession();
+            if(!session) return;
+            document.getElementById('principalNavName').textContent = session.currentName;
+
+            const schoolClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+            const select = document.getElementById('filterClass');
+            schoolClasses.forEach(cls => {
+                const opt = document.createElement('option');
+                opt.value = cls;
+                opt.textContent = cls;
+                select.appendChild(opt);
+            });
+
+            loadAbsences();
+
+            // Add event listeners for filters
+            document.getElementById('filterClass').addEventListener('change', filterData);
+            document.getElementById('filterTrimester').addEventListener('change', filterData);
+            document.getElementById('searchStudent').addEventListener('input', filterData);
+        });
+
+        async function loadAbsences() {
+            const schoolId = sessionStorage.getItem('current_school_id');
+            try {
+                const res = await fetch(`/api/absences?schoolId=${schoolId}`);
+                allAbsences = await res.json();
+                renderAbsences(allAbsences);
+            } catch (err) {
+                console.error("Erreur chargement absences:", err);
+            }
+        }
+
+        function renderAbsences(data) {
+            const body = document.getElementById('absencesBody');
+            body.innerHTML = '';
+
+            data.forEach(abs => {
+                const tr = document.createElement('tr');
+                const start = new Date(abs.startDate).toLocaleDateString();
+                const end = new Date(abs.endDate).toLocaleDateString();
+                const dateDisplay = start === end ? start : `${start} - ${end}`;
+                
+                tr.innerHTML = `
+                    <td>${dateDisplay}</td>
+                    <td><strong>${(abs.studentId ? abs.studentId.name : 'Inconnu').toUpperCase()}</strong></td>
+                    <td>${abs.class}</td>
+                    <td><span class="status-badge ${abs.status === 'Absent' ? 'status-absent' : 'status-justified'}">${abs.status}</span></td>
+                    <td>${abs.comment || '-'}</td>
+                    <td>
+                        <button class="btn-action" onclick="toggleJustify('${abs._id}', '${abs.status}')" title="${abs.status === 'Absent' ? 'Justifier' : 'Rendre Absent'}">
+                            ${abs.status === 'Absent' ? '✅' : '🔴'}
+                        </button>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function filterData() {
+            const className = document.getElementById('filterClass').value;
+            const searchTerm = document.getElementById('searchStudent').value.toLowerCase();
+            
+            let filtered = allAbsences;
+            
+            if (className) {
+                filtered = filtered.filter(a => a.class === className);
+            }
+            
+            if (searchTerm) {
+                filtered = filtered.filter(a => 
+                    (a.studentId ? a.studentId.name : 'Inconnu').toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            renderAbsences(filtered);
+        }
+
+        async function toggleJustify(id, currentStatus) {
+            const newStatus = currentStatus === 'Absent' ? 'Justifié' : 'Absent';
+            try {
+                const res = await fetch(`/api/absences/${id}`, {
+                    method: 'PUT', // Need to add this route to server.js
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                if(res.ok) loadAbsences();
+            } catch (err) { console.error(err); }
+        }
+    </script>
+</body>
+</html>

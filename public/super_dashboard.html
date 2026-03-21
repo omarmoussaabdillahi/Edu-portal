@@ -171,6 +171,7 @@
         }
         
         .badge.active { background: #d4edda; color: #155724; }
+        .badge.suspended { background: #f8d7da; color: #721c24; }
         .badge.pending { background: #fff3cd; color: #856404; }
 
         .form-grid {
@@ -448,9 +449,14 @@
                         <td>${school.principalPhone || '-'}</td>
                         <td>${school.principalEmail}</td>
                         <td><code style="background: rgba(0,0,0,0.05); padding: 0.2rem 0.5rem; border-radius: 4px;">${school.principalPassword}</code></td>
-                        <td><span class="badge active">${school.status || 'Actif'}</span></td>
+                        <td><span class="badge ${school.status === 'Suspendu' ? 'suspended' : 'active'}">${school.status || 'Actif'}</span></td>
                         <td>
-                            <button class="btn btn-primary btn-action" onclick="manageSchool('${school._id}')">Gérer</button>
+                            <button class="btn ${school.status === 'Suspendu' ? 'btn-primary' : 'btn-outline'} btn-action" 
+                                    style="${school.status === 'Suspendu' ? '' : 'color: #856404; border-color: #856404;'}"
+                                    onclick="toggleSchoolStatus('${school._id}', '${school.status || 'Actif'}')">
+                                ${school.status === 'Suspendu' ? 'Activer' : 'Suspendre'}
+                            </button>
+                            <button class="btn btn-primary btn-action" onclick="manageSchool('${school._id}')">Modifier</button>
                             <button class="btn btn-outline btn-action" style="color: #dc3545; border-color: #dc3545;" onclick="deleteSchool('${school._id}')">Supprimer</button>
                         </td>
                     `;
@@ -458,9 +464,32 @@
                 });
             }
 
-            document.getElementById('stat-ecoles').textContent = schoolsList.length;
+            document.getElementById('stat-ecoles').textContent = schoolsList.filter(s => s.status !== 'Suspendu').length;
             document.getElementById('stat-principaux').textContent = schoolsList.length;
             document.getElementById('stat-new').textContent = schoolsList.length;
+        }
+
+        window.toggleSchoolStatus = async function(id, currentStatus) {
+            const newStatus = currentStatus === 'Suspendu' ? 'Actif' : 'Suspendu';
+            const actionText = newStatus === 'Suspendu' ? 'suspendre' : 'activer';
+            
+            if (confirm(`Voulez-vous vraiment ${actionText} ce compte ?`)) {
+                try {
+                    const response = await fetch(`${API_URL}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: newStatus })
+                    });
+                    
+                    if (response.ok) {
+                        fetchSchools();
+                    } else {
+                        alert("Erreur lors de la mise à jour du statut");
+                    }
+                } catch (err) {
+                    console.error("Erreur toggle status:", err);
+                }
+            }
         }
         
         window.deleteSchool = async function(id) {

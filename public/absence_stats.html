@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Statistiques d'Absences - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: var(--off-white); }
+        .main-content { flex: 1; margin-left: 250px; padding: 2rem; }
+        
+        .page-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+        .page-header .icon { font-size: 2rem; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card-mini { background: var(--white); padding: 1.5rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); display: flex; align-items: center; gap: 1rem; }
+        .stat-icon { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .stat-icon.red { background: #fff5f5; color: #c53030; }
+        .stat-icon.blue { background: #e6fffa; color: #2c7a7b; }
+        .stat-icon.orange { background: #fffaf0; color: #c05621; }
+
+        .chart-container { background: var(--white); padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 2rem; }
+        .chart-header { margin-bottom: 1.5rem; font-weight: 700; color: var(--text-dark); }
+        
+        .top-absent-table { width: 100%; border-collapse: collapse; }
+        .top-absent-table th, .top-absent-table td { padding: 1rem; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .top-absent-table th { font-weight: 700; font-size: 0.8rem; color: #666; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+                <a href="index.html" class="logo"><div class="logo-icon">E</div><span>EduPortal</span></a>
+            </div>
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Chargement...</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu open">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html" class="active"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <span class="icon">📊</span>
+                <h1>Statistiques d'Absences</h1>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card-mini">
+                    <div class="stat-icon red">📉</div>
+                    <div>
+                        <h3 style="font-size: 1.5rem;">12%</h3>
+                        <p style="color: #666; font-size: 0.9rem;">Taux d'absence (Mois)</p>
+                    </div>
+                </div>
+                <div class="stat-card-mini">
+                    <div class="stat-icon blue">✅</div>
+                    <div>
+                        <h3 style="font-size: 1.5rem;">85</h3>
+                        <p style="color: #666; font-size: 0.9rem;">Absences Justifiées</p>
+                    </div>
+                </div>
+                <div class="stat-card-mini">
+                    <div class="stat-icon orange">⚠️</div>
+                    <div>
+                        <h3 style="font-size: 1.5rem;">15</h3>
+                        <p style="color: #666; font-size: 0.9rem;">Élèves à risque</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div class="chart-container">
+                    <div class="chart-header">Évolution des Absences</div>
+                    <canvas id="absencesChart" height="200"></canvas>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-header">Top Absents</div>
+                    <table class="top-absent-table">
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>Jours</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Camara I.</td>
+                                <td><strong>8</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Keita A.</td>
+                                <td><strong>5</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Barry M.</td>
+                                <td><strong>4</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const session = window.checkSession();
+            if(!session) return;
+            document.getElementById('principalNavName').textContent = session.currentName;
+
+            const schoolId = sessionStorage.getItem('current_school_id');
+            if (!schoolId) return;
+
+            try {
+                const res = await fetch(`/api/absences/stats?schoolId=${schoolId}`);
+                const stats = await res.json();
+
+                // Update KPI Cards
+                document.getElementById('totalAbsences').textContent = stats.total;
+                document.getElementById('unjustifiedAbsences').textContent = stats.total - stats.justified;
+                document.getElementById('justifiedAbsences').textContent = stats.justified;
+                
+                const rate = stats.total > 0 ? ((stats.justified / stats.total) * 100).toFixed(1) : 0;
+                document.getElementById('justificationRate').textContent = `${rate}%`;
+
+                // Update Trends Chart
+                updateChart(stats.statsByMonth);
+
+                // Update Top Students
+                updateTopStudents(stats.topAbsents);
+
+            } catch (err) {
+                console.error("Erreur stats:", err);
+                document.getElementById('topStudentsBody').innerHTML = '<tr><td colspan="3" style="text-align:center; padding:2rem;">Erreur de chargement des données.</td></tr>';
+            }
+        });
+
+        function updateChart(data) {
+            const ctx = document.getElementById('absenceTrendsChart').getContext('2d');
+            const labels = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'];
+            const counts = new Array(12).fill(0);
+            
+            data.forEach(item => {
+                counts[item._id - 1] = item.count;
+            });
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Nombre d\'absences',
+                        data: counts,
+                        borderColor: '#0f62fe',
+                        backgroundColor: 'rgba(15, 98, 254, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+        }
+
+        function updateTopStudents(students) {
+            const body = document.getElementById('topStudentsBody');
+            body.innerHTML = '';
+            
+            students.forEach(s => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="padding: 1rem;"><strong>${s.name.toUpperCase()}</strong></td>
+                    <td style="padding: 1rem; text-align: center;">${s.count}</td>
+                    <td style="padding: 1rem; text-align: center;"><span class="status-badge status-absent">Alerte</span></td>
+                `;
+                body.appendChild(tr);
+            });
+            
+            if(students.length === 0) {
+                body.innerHTML = '<tr><td colspan="3" style="text-align:center; padding:2rem;">Aucune absence enregistrée</td></tr>';
+            }
+        }
+    </script>
+</body>
+</html>

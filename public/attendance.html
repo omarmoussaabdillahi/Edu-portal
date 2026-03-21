@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liste d'appel - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body { background-color: var(--off-white); }
+        .dashboard-layout { display: flex; min-height: 100vh; padding-top: 80px; }
+        .sidebar-icon { margin-right: 1rem; font-size: 1.2rem; }
+        .main-content { flex: 1; margin-left: 250px; padding: 2rem; }
+        
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .page-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+        .page-header .icon { font-size: 2rem; }
+        .page-description { color: var(--text-light); margin-bottom: 2rem; }
+
+        .config-card {
+            background: var(--white);
+            padding: 1.5rem;
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+        .config-card h2 {
+            font-size: 1.1rem;
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr auto;
+            gap: 1.5rem;
+            align-items: flex-end;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-weight: 600; font-size: 0.9rem; color: var(--text-dark); }
+        .form-group select, .form-group input {
+            padding: 0.8rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+        .form-group select:focus, .form-group input:focus {
+            border-color: var(--primary-blue);
+            outline: none;
+        }
+
+        .btn-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .btn-preview {
+            background: #2563eb;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .btn-print {
+            background: #1b8a5a;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            border: none;
+            transition: opacity 0.2s;
+        }
+        .btn-preview:hover, .btn-print:hover { opacity: 0.9; }
+
+        .preview-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            display: none; /* Shown after preview */
+        }
+        .preview-header {
+            background: #f8f9fc;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .preview-header h3 { font-size: 1.1rem; color: var(--primary-blue); font-weight: 700; }
+        .student-count {
+            background: #00bcd4;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .attendance-table-container {
+            overflow-x: auto;
+            padding: 1.5rem;
+        }
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        .attendance-table th, .attendance-table td {
+            border: 1px solid #e0e0e0;
+            padding: 0.8rem;
+            text-align: center;
+        }
+        .attendance-table th {
+            background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+        .attendance-table td.student-name {
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .attendance-table tr:nth-child(even) { background: #fafafa; }
+
+        @media print {
+            .sidebar, .config-card, .header, .btn-group, .no-print { display: none !important; }
+            .dashboard-layout { padding-top: 0 !important; }
+            .main-content { margin: 0 !important; padding: 0 !important; }
+            .preview-card { border: none !important; box-shadow: none !important; display: block !important; }
+            .attendance-table th { 
+                background: #1e3a8a !important; 
+                -webkit-print-color-adjust: exact; 
+                print-color-adjust: exact;
+            }
+            .student-count { 
+                background: #00bcd4 !important; 
+                -webkit-print-color-adjust: exact; 
+                print-color-adjust: exact;
+            }
+            /* Prevent thead from repeating on each page */
+            thead { display: table-row-group !important; }
+        }
+
+        .logout-btn { background: transparent; color: #dc3545; border: 1px solid #dc3545; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">
+                    <span></span><span></span><span></span>
+                </div>
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">E</div>
+                    <span>EduPortal</span>
+                </a>
+            </div>
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Chargement...</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html" class="active"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header no-print">
+                <span class="icon">📋</span>
+                <h1>Liste d'appel</h1>
+            </div>
+            <p class="page-description no-print">Générez et imprimez les listes d'appel pour vos classes.</p>
+
+            <div class="config-card">
+                <h2>Paramètres de la liste d'appel</h2>
+                <div class="config-grid">
+                    <div class="form-group">
+                        <label>Classe *</label>
+                        <select id="selectClass">
+                            <option value="" disabled selected>Choisir une classe</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Date de début *</label>
+                        <input type="date" id="startDate" onchange="updateDateRange()">
+                    </div>
+                    <div class="form-group">
+                        <label>Date de fin *</label>
+                        <input type="date" id="endDate" onchange="updateDateRange()">
+                    </div>
+                    <div class="form-group">
+                        <label>Nombre de jours *</label>
+                        <select id="numDays" onchange="updateNumDays()">
+                            <option value="1">1 jour</option>
+                            <option value="2">2 jours</option>
+                            <option value="3">3 jours</option>
+                            <option value="4">4 jours</option>
+                            <option value="5">5 jours</option>
+                            <option value="6">6 jours</option>
+                            <option value="7">7 jours</option>
+                            <option value="8" selected>8 jours</option>
+                            <option value="15">15 jours</option>
+                            <option value="30">30 jours</option>
+                        </select>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-preview" onclick="generatePreview()">
+                            <span>👁️</span> Aperçu
+                        </button>
+                        <button class="btn-print" onclick="window.print()">
+                            <span>🖨️</span> Imprimer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="previewCard" class="preview-card">
+                <div class="preview-header no-print">
+                    <h3 id="previewTitle">Aperçu - Classe</h3>
+                    <div class="student-count" id="studentCount">0 élève(s)</div>
+                </div>
+                <div class="attendance-table-container">
+                    <table class="attendance-table" id="attendanceTable">
+                        <thead id="tableHead">
+                            <!-- Injected by JS -->
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const session = window.checkSession();
+            if (!session) return;
+            const { userRole, currentName } = session;
+
+            const navNameElem = document.getElementById('principalNavName');
+            const welcomeHeaderElem = document.getElementById('welcomeHeader');
+            const profileImgElem = document.getElementById('principalProfileImg');
+
+            if (navNameElem) {
+                const roleLabel = userRole === 'teacher' ? `Professeur` : "Principal";
+                const schoolName = sessionStorage.getItem('current_logged_in_school') || "votre établissement";
+                navNameElem.textContent = `${currentName} - ${roleLabel} (${schoolName})`;
+            }
+
+            const savedPhotoUrl = sessionStorage.getItem('principal_profile_photo');
+            if (savedPhotoUrl && profileImgElem) {
+                profileImgElem.src = savedPhotoUrl;
+            }
+
+            // Roles visibility
+            if (userRole === 'teacher') {
+                const teacherClasses = JSON.parse(sessionStorage.getItem('teacher_classes') || '[]');
+                populateClasses(teacherClasses);
+                document.getElementById('menu-bulletins').style.display = 'none';
+                document.getElementById('menu-teachers').style.display = 'none';
+                document.getElementById('menu-subjects').style.display = 'none';
+            } else {
+                const schoolClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+                populateClasses(schoolClasses);
+            }
+
+            // Set today's date defaults
+            const today = new Date();
+            const todayStr = today.toISOString().split('T')[0];
+            document.getElementById('startDate').value = todayStr;
+            
+            // Default 8 days later
+            const endDate = new Date(today);
+            endDate.setDate(today.getDate() + 7);
+            document.getElementById('endDate').value = endDate.toISOString().split('T')[0];
+
+            async function populateClasses(classes) {
+                const select = document.getElementById('selectClass');
+                classes.forEach(cls => {
+                    const opt = document.createElement('option');
+                    opt.value = cls;
+                    opt.textContent = cls;
+                    select.appendChild(opt);
+                });
+            }
+        });
+
+        function updateDateRange() {
+            const startInput = document.getElementById('startDate').value;
+            const endInput = document.getElementById('endDate').value;
+            if (!startInput || !endInput) return;
+
+            const start = new Date(startInput);
+            const end = new Date(endInput);
+            
+            if (end >= start) {
+                const diffTime = Math.abs(end - start);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                
+                const select = document.getElementById('numDays');
+                select.value = diffDays;
+            }
+        }
+
+        function updateNumDays() {
+            const startInput = document.getElementById('startDate').value;
+            const numDays = parseInt(document.getElementById('numDays').value);
+            if (!startInput || !numDays) return;
+
+            const start = new Date(startInput);
+            const end = new Date(start);
+            end.setDate(start.getDate() + numDays - 1);
+            document.getElementById('endDate').value = end.toISOString().split('T')[0];
+        }
+
+        async function generatePreview() {
+            const className = document.getElementById('selectClass').value;
+            const startDateStr = document.getElementById('startDate').value;
+            const numDays = parseInt(document.getElementById('numDays').value);
+
+            if (!className || !startDateStr) {
+                alert("Veuillez sélectionner une classe et une date.");
+                return;
+            }
+
+            const startDate = new Date(startDateStr);
+            const previewCard = document.getElementById('previewCard');
+            const previewTitle = document.getElementById('previewTitle');
+            const studentCount = document.getElementById('studentCount');
+            const tableHead = document.getElementById('tableHead');
+            const tableBody = document.getElementById('tableBody');
+
+            try {
+                const schoolId = sessionStorage.getItem('current_school_id');
+                const response = await fetch(`/api/students?schoolId=${schoolId}`);
+                const students = await response.json();
+                const filteredStudents = students.filter(s => s.class === className);
+
+                previewTitle.textContent = `Aperçu - ${className}`;
+                studentCount.textContent = `${filteredStudents.length} élève(s)`;
+
+                // Generate Header
+                const endDateStr = document.getElementById('endDate').value;
+                const endDate = new Date(endDateStr);
+                const dateRangeText = `LISTE DES ÉLÈVES DU ${startDate.toLocaleDateString('fr-FR')} AU ${endDate.toLocaleDateString('fr-FR')}`;
+
+                let headerHtml = `
+                    <tr>
+                        <th colspan="${5 + numDays}" style="background: #1e3a8a; color: white; padding: 1rem; font-size: 1.1rem; text-align: center;">
+                            ${dateRangeText}
+                        </th>
+                    </tr>
+                    <tr>
+                        <th style="width: 40px;">N°</th>
+                        <th>NOM ÉLÈVE</th>
+                        <th>DATE NAIS.</th>
+                        <th>SEXE</th>
+                        <th>N/R</th>`;
+                
+                for (let i = 1; i <= numDays; i++) {
+                    const currentDay = new Date(startDate);
+                    currentDay.setDate(startDate.getDate() + i - 1);
+                    const dayLabel = numDays <= 10 ? i : currentDay.getDate();
+                    const dateFull = currentDay.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+                    headerHtml += `<th title="${dateFull}">${dayLabel}</th>`;
+                }
+                headerHtml += `</tr>`;
+                
+                // To prevent header from repeating on every page, we can put it in a separate tbody or just use tableHead as a normal section
+                tableHead.innerHTML = headerHtml;
+                // Add a CSS rule to ensure thead doesn't repeat if it's currently a thead
+
+                // Generate Body
+                tableBody.innerHTML = '';
+                filteredStudents.forEach((s, index) => {
+                    const birth = s.birthDate ? new Date(s.birthDate).toLocaleDateString('fr-FR') : '-';
+                    const tr = document.createElement('tr');
+                    let rowHtml = `
+                        <td>${index + 1}</td>
+                        <td class="student-name">${s.name}</td>
+                        <td>${birth}</td>
+                        <td>${s.gender || '-'}</td>
+                        <td></td>
+                    `;
+                    for (let i = 1; i <= numDays; i++) {
+                        rowHtml += `<td></td>`;
+                    }
+                    tr.innerHTML = rowHtml;
+                    tableBody.appendChild(tr);
+                });
+
+                previewCard.style.display = 'block';
+            } catch (err) {
+                console.error("Error generating preview:", err);
+                alert("Erreur lors de la génération de l'aperçu.");
+            }
+        }
+    </script>
+</body>
+</html>

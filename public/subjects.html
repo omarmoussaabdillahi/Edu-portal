@@ -28,27 +28,6 @@
             overflow-y: auto;
         }
 
-        .sidebar-menu {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .sidebar-menu li a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 2rem;
-            color: var(--text-dark);
-            font-weight: 500;
-            transition: all var(--transition-fast);
-        }
-
-        .sidebar-menu li a:hover, .sidebar-menu li a.active {
-            background: var(--secondary-blue);
-            color: var(--primary-blue);
-            border-left: 4px solid var(--primary-blue);
-        }
-
         .sidebar-icon {
             margin-right: 1rem;
             font-size: 1.2rem;
@@ -197,14 +176,22 @@
 <body>
 
     <header class="header">
-        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
-            <a href="index.html" class="logo">
-                <div class="logo-icon">E</div>
-                EduPortal
-            </a>
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span id="principalNavName" style="font-weight: 500;">Principal</span>
-                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">E</div>
+                    <span>EduPortal</span>
+                </a>
+            </div>
+            
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Principal</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
                 <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
             </div>
         </div>
@@ -214,11 +201,24 @@
         <aside class="sidebar">
             <ul class="sidebar-menu">
                 <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
-                <li><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
-                <li><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
-                <li><a href="subjects.html" class="active"><span class="sidebar-icon">📚</span> Matières</a></li>
-                <li><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
-                <li><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html" class="active"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
             </ul>
         </aside>
 
@@ -236,15 +236,15 @@
                 </button>
 
                 <div class="table-responsive">
-                    <table class="subjects-table">
+                    <table id="subjectsTable" class="subjects-table">
                         <thead>
                             <tr>
                                 <th>Nom de la Matière</th>
-                                <th style="text-align: right;">Actions</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody id="subjectsList">
-                            <!-- Les matières chargées dynamiquement -->
+                            <!-- Liste des matières -->
                         </tbody>
                     </table>
                 </div>
@@ -344,7 +344,7 @@
             sessionStorage.setItem('school_subjects', JSON.stringify(newSubjects));
 
             const schoolId = sessionStorage.getItem('current_school_id');
-            if (schoolId && schoolId !== 'static_school_id') {
+            if (schoolId && schoolId !== '507f1f77bcf86cd799439011') {
                 try {
                     // Get current classes to not overwrite them
                     const classes = JSON.parse(sessionStorage.getItem('school_classes') || '[]');

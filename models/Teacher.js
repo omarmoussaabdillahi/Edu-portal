@@ -5,7 +5,16 @@ const TeacherSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    gender: {
+        type: String,
+        enum: ['M', 'F'],
+        default: 'M'
+    },
     subjects: {
+        type: [String],
+        default: []
+    },
+    classes: {
         type: [String],
         default: []
     },

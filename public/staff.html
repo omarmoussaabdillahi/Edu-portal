@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personnel Administratif - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body { background-color: var(--off-white); }
+        .dashboard-layout { display: flex; min-height: 100vh; padding-top: 80px; }
+        .main-content { flex: 1; margin-left: 250px; padding: 2rem; transition: all 0.3s ease; }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        .filter-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #444;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-control {
+            width: 100%;
+            padding: 0.7rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fdfdfd;
+        }
+
+        .filter-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+        }
+
+        .staff-table-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8f9fa;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .staff-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .staff-table th {
+            text-align: left;
+            padding: 1rem 1.5rem;
+            background: #001f3f;
+            color: white;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .staff-table td {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        .staff-row:hover { background: #fcfcfc; }
+
+        .staff-profile { display: flex; align-items: center; gap: 1rem; }
+        .staff-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #eee; }
+        .staff-info-name { font-weight: 700; color: #333; line-height: 1.2; }
+        
+        .contact-info { font-size: 0.85rem; color: #666; }
+        .contact-item { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.2rem; }
+
+        .badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .badge-success { background: #e6f7ef; color: #10b981; }
+        .badge-primary { background: #eef2ff; color: #4f46e5; }
+        .badge-warning { background: #fffbeb; color: #d97706; }
+
+        .btn-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            color: white;
+            margin-right: 0.3rem;
+            transition: opacity 0.2s;
+        }
+        .btn-view { background: #0ea5e9; }
+        .btn-edit { background: #1e3a8a; }
+        .btn-doc { background: #f59e0b; }
+        .btn-delete { background: #ef4444; }
+        .btn-action:hover { opacity: 0.85; }
+
+        .btn-main {
+            background: #1e3a8a;
+            color: white;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1050; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 12px; width: 800px; max-width: 95%; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1rem; }
+        .form-section-title { font-size: 1.1rem; font-weight: 700; color: #1e3a8a; margin: 1.5rem 0 1rem 0; padding-bottom: 0.5rem; border-bottom: 2px solid #f0f0f0; grid-column: span 2; }
+        .input-with-icon { position: relative; display: flex; align-items: center; }
+        .input-icon-right { position: absolute; right: 1rem; color: #666; font-weight: 600; }
+        .help-text { font-size: 0.75rem; color: #888; margin-top: 0.3rem; }
+    </style>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">E</div>
+                    <span>EduPortal</span>
+                </a>
+            </div>
+
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Chargement...</span>
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;">
+                <img id="principalProfileImg"
+                    src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                    alt="Profile"
+                    style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer;">
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem; border: 1px solid #dc3545; color: #dc3545; background: transparent; border-radius: 6px; cursor: pointer;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+    
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html" class="active"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <div class="page-title">
+                    <i class="fas fa-user-tie" style="color: #1e3a8a;"></i>
+                    Liste du personnel administratif
+                </div>
+                <button class="btn-main" onclick="openStaffModal()">
+                    <i class="fas fa-plus"></i> Nouveau membre du personnel
+                </button>
+            </div>
+
+            <!-- Filtres -->
+            <div class="filter-card">
+                <div style="font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; color: #666;">
+                    <i class="fas fa-filter"></i> Filtres
+                </div>
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label>Fonction</label>
+                        <select id="filter-function" class="filter-control">
+                            <option>Toutes les fonctions</option>
+                            <option>directeur</option>
+                            <option>ASSISTANTE</option>
+                            <option>Comptable</option>
+                            <option>Surveillant</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Département</label>
+                        <select id="filter-department" class="filter-control">
+                            <option value="">Tous les départements</option>
+                            <option>Administration</option>
+                            <option>Finance</option>
+                            <option>Scolarité</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Type de contrat</label>
+                        <select id="filter-contract" class="filter-control">
+                            <option>Tous les types</option>
+                            <option>Plein temps</option>
+                            <option>Temps partiel</option>
+                            <option>Contractuel</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Statut</label>
+                        <select id="filter-status" class="filter-control">
+                            <option>Tous les statuts</option>
+                            <option>Actif</option>
+                            <option>Inactif</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Recherche</label>
+                        <input type="text" id="filter-search" class="filter-control" placeholder="Nom, prénom, email..">
+                    </div>
+                </div>
+                <div class="filter-actions">
+                    <button class="btn-main" style="background: #1e3a8a;" onclick="loadStaff()">
+                        <i class="fas fa-search"></i> Filtrer
+                    </button>
+                    <button class="btn-main" style="background: #f97316;" onclick="resetFilters()">
+                        <i class="fas fa-sync"></i> Réinitialiser
+                    </button>
+                </div>
+            </div>
+
+            <!-- Liste Table -->
+            <div class="staff-table-card">
+                <div class="card-header">
+                    <div class="card-title">
+                        <i class="fas fa-list"></i> <span id="staff-count">0</span> membre(s) du personnel trouvé(s)
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <button class="btn-main" style="background: #efefef; color: #1e3a8a; padding: 0.5rem 1rem;"><i class="fas fa-print"></i> Imprimer</button>
+                        <button class="btn-main" style="background: #efefef; color: #10b981; padding: 0.5rem 1rem;"><i class="fas fa-file-excel"></i> Excel</button>
+                        <button class="btn-main" style="background: #efefef; color: #ef4444; padding: 0.5rem 1rem;"><i class="fas fa-file-pdf"></i> PDF</button>
+                    </div>
+                </div>
+                <div style="padding: 1rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee;">
+                    <div>Afficher <select class="filter-control" style="width: auto; display: inline-block;"><option>25</option><option>50</option></select> éléments</div>
+                    <div>Rechercher : <input type="text" class="filter-control" style="width: 200px; display: inline-block;"></div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="staff-table">
+                        <thead>
+                            <tr>
+                                <th>NOM DU PERSONNEL</th>
+                                <th>FONCTION</th>
+                                <th>DÉPARTEMENT</th>
+                                <th>CONTACT</th>
+                                <th>CONTRAT</th>
+                                <th>DATE D'ENTRÉE</th>
+                                <th>STATUT</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+                        <tbody id="staff-body">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Adding Staff -->
+    <div id="staffModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Nouveau membre du personnel</h2>
+                <i class="fas fa-times" style="cursor: pointer; font-size: 1.5rem;" onclick="closeStaffModal()"></i>
+            </div>
+            <form id="staffForm">
+                <input type="hidden" id="staffId">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <!-- Section 1: Photo & Role -->
+                    <div class="filter-group">
+                        <label>Photo</label>
+                        <input type="file" id="staffPhoto" class="filter-control" accept="image/*">
+                        <div class="help-text">Formats acceptés : JPG, PNG, GIF (max 2Mo)</div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Rôle dans le système *</label>
+                        <select id="systemRole" class="filter-control" required>
+                            <option value="">Sélectionner un rôle</option>
+                            <option value="Admin">Admin</option>
+                            <option value="Principal">Principal</option>
+                            <option value="Teacher">Teacher</option>
+                            <option value="Secretary">Secretary</option>
+                            <option value="Accountant">Accountant</option>
+                            <option value="Supervisor">Supervisor</option>
+                            <option value="Guest">Guest</option>
+                        </select>
+                        <div class="help-text">Ce rôle détermine les droits d'accès au système</div>
+                    </div>
+
+                    <div class="form-section-title">Informations personnelles</div>
+                    
+                    <div class="filter-group">
+                        <label>Prénom *</label>
+                        <input type="text" id="firstName" class="filter-control" required placeholder="ex: Ilyas">
+                    </div>
+                    <div class="filter-group">
+                        <label>Nom *</label>
+                        <input type="text" id="lastName" class="filter-control" required placeholder="ex: Aden">
+                    </div>
+                    <div class="filter-group">
+                        <label>Email</label>
+                        <input type="email" id="email" class="filter-control" placeholder="ilyas@gmail.com">
+                    </div>
+                    <div class="filter-group">
+                        <label>Téléphone</label>
+                        <input type="text" id="phone" class="filter-control" placeholder="77 77 77 77">
+                    </div>
+
+                    <div class="form-section-title">Informations professionnelles</div>
+
+                    <div class="filter-group">
+                        <label>Fonction *</label>
+                        <input type="text" id="function" class="filter-control" required placeholder="Directeur">
+                        <div class="help-text">Ex: Secrétaire administratif, Comptable, Assistant de direction, etc.</div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Département *</label>
+                        <input type="text" id="department" class="filter-control" required placeholder="Administration">
+                        <div class="help-text">Ex: Administration, Comptabilité, Direction, etc.</div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Date d'embauche *</label>
+                        <input type="date" id="entryDate" class="filter-control" required>
+                    </div>
+                    <div class="filter-group">
+                        <label>Type de contrat *</label>
+                        <select id="contractType" class="filter-control" required>
+                            <option value="">Sélectionner un type de contrat</option>
+                            <option>Plein temps</option>
+                            <option>Temps partiel</option>
+                            <option>Contractuel</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Salaire mensuel</label>
+                        <div class="input-with-icon">
+                            <input type="number" id="monthlySalary" class="filter-control">
+                            <span class="input-icon-right">€</span>
+                        </div>
+                    </div>
+                    <div class="filter-group">
+                        <label>Numéro de sécurité sociale</label>
+                        <input type="text" id="socialSecurityNumber" class="filter-control">
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem; border-top: 1px solid #eee; padding-top: 1.5rem;">
+                    <button type="button" class="btn-main" style="background: #ccc; color: #333;" onclick="closeStaffModal()">Annuler</button>
+                    <button type="submit" class="btn-main" id="submitBtn">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = window.checkSession();
+            if(!session) return;
+            
+            // Sync Sidebar & Header
+            if(window.syncSidebar) window.syncSidebar();
+            if(window.syncHeader) window.syncHeader();
+
+            loadStaff();
+
+            document.getElementById('staffForm').addEventListener('submit', handleStaffSubmit);
+        });
+
+        async function loadStaff() {
+            const schoolId = sessionStorage.getItem('current_school_id') || '507f1f77bcf86cd799439011';
+            const func = document.getElementById('filter-function').value;
+            const dept = document.getElementById('filter-department').value;
+            const status = document.getElementById('filter-status').value;
+            const contract = document.getElementById('filter-contract').value;
+            const search = document.getElementById('filter-search').value;
+
+            const params = new URLSearchParams({ schoolId, function: func, department: dept, status, contractType: contract, search });
+            
+            try {
+                const response = await fetch(`/api/staff?${params.toString()}`);
+                if (!response.ok) throw new Error('Erreur lors du chargement');
+                const staff = await response.json();
+                
+                const body = document.getElementById('staff-body');
+                body.innerHTML = '';
+                document.getElementById('staff-count').textContent = staff.length;
+
+                if (staff.length === 0) {
+                    body.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 2rem; color: #888;">Aucun membre du personnel trouvé.</td></tr>';
+                    return;
+                }
+
+                staff.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.className = 'staff-row';
+                    row.innerHTML = `
+                        <td>
+                            <div class="staff-profile">
+                                <img src="${item.image || 'https://ui-avatars.com/api/?name='+item.firstName+'+'+item.lastName+'&background=random'}" class="staff-avatar">
+                                <div class="staff-info-name">
+                                    ${item.firstName.toUpperCase()}<br>
+                                    ${item.lastName.toUpperCase()}<br>
+                                    ${(item.surname || '').toUpperCase()}
+                                </div>
+                            </div>
+                        </td>
+                        <td>${item.function}</td>
+                        <td>${item.department}</td>
+                        <td>
+                            <div class="contact-info">
+                                <div class="contact-item"><i class="fas fa-envelope"></i> ${item.email || '-'}</div>
+                                <div class="contact-item"><i class="fas fa-phone"></i> ${item.phone || '-'}</div>
+                            </div>
+                        </td>
+                        <td><span class="badge badge-success">${item.contractType}</span></td>
+                        <td>${new Date(item.entryDate).toLocaleDateString()}</td>
+                        <td><span class="badge badge-primary">${item.status}</span></td>
+                        <td>
+                            <button onclick="editStaff('${item._id}')" class="btn-action btn-edit" title="Modifier"><i class="fas fa-pen"></i></button>
+                            <button onclick="deleteStaff('${item._id}')" class="btn-action btn-delete" title="Supprimer"><i class="fas fa-trash"></i></button>
+                        </td>
+                    `;
+                    body.appendChild(row);
+                });
+            } catch (err) { 
+                console.error(err);
+                alert("Erreur de connexion au serveur.");
+            }
+        }
+
+        function resetFilters() {
+            document.querySelectorAll('.filter-control').forEach(el => el.value = el.tagName === 'SELECT' ? el.options[0].value : '');
+            loadStaff();
+        }
+
+        function openStaffModal() {
+            document.getElementById('staffForm').reset();
+            document.getElementById('staffId').value = '';
+            document.getElementById('modalTitle').textContent = 'Nouveau membre du personnel';
+            document.getElementById('staffModal').style.display = 'flex';
+        }
+
+        function closeStaffModal() { document.getElementById('staffModal').style.display = 'none'; }
+
+        async function handleStaffSubmit(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            const id = document.getElementById('staffId').value;
+            const schoolId = sessionStorage.getItem('current_school_id') || '507f1f77bcf86cd799439011';
+            
+            // Handle Photo Base64
+            let photoBase64 = '';
+            const photoFile = document.getElementById('staffPhoto').files[0];
+            if (photoFile) {
+                photoBase64 = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.readAsDataURL(photoFile);
+                });
+            }
+
+            const data = {
+                firstName: document.getElementById('firstName').value,
+                lastName: document.getElementById('lastName').value,
+                function: document.getElementById('function').value,
+                department: document.getElementById('department').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                contractType: document.getElementById('contractType').value,
+                entryDate: document.getElementById('entryDate').value || new Date(),
+                systemRole: document.getElementById('systemRole').value,
+                monthlySalary: document.getElementById('monthlySalary').value || 0,
+                socialSecurityNumber: document.getElementById('socialSecurityNumber').value,
+                schoolId
+            };
+
+            if (photoBase64) data.image = photoBase64;
+
+            try {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Enregistrement...';
+                btn.disabled = true;
+
+                const url = id ? `/api/staff/${id}` : '/api/staff';
+                const method = id ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if(res.ok) {
+                    closeStaffModal();
+                    loadStaff();
+                } else {
+                    const err = await res.json();
+                    alert("Erreur: " + (err.message || "Impossible d'enregistrer."));
+                }
+            } catch (err) { 
+                console.error(err); 
+                alert("Erreur de connexion.");
+            } finally {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        async function editStaff(id) {
+            try {
+                const response = await fetch(`/api/staff?schoolId=${sessionStorage.getItem('current_school_id')}`);
+                const staffList = await response.json();
+                const item = staffList.find(s => s._id === id);
+                
+                if (item) {
+                    document.getElementById('staffId').value = item._id;
+                    document.getElementById('firstName').value = item.firstName;
+                    document.getElementById('lastName').value = item.lastName;
+                    document.getElementById('function').value = item.function;
+                    document.getElementById('department').value = item.department;
+                    document.getElementById('email').value = item.email || '';
+                    document.getElementById('phone').value = item.phone || '';
+                    document.getElementById('contractType').value = item.contractType;
+                    document.getElementById('systemRole').value = item.systemRole || '';
+                    document.getElementById('monthlySalary').value = item.monthlySalary || '';
+                    document.getElementById('socialSecurityNumber').value = item.socialSecurityNumber || '';
+                    if(item.entryDate) document.getElementById('entryDate').value = new Date(item.entryDate).toISOString().split('T')[0];
+                    
+                    document.getElementById('modalTitle').textContent = 'Modifier le membre du personnel';
+                    document.getElementById('staffModal').style.display = 'flex';
+                }
+            } catch (err) { console.error(err); }
+        }
+
+        async function deleteStaff(id) {
+            if(confirm('Supprimer ce membre du personnel ?')) {
+                await fetch(`/api/staff/${id}`, { method: 'DELETE' });
+                loadStaff();
+            }
+        }
+    </script>
+</body>
+</html>

@@ -55,9 +55,23 @@
         .close-modal {
             position: absolute;
             top: 1rem;
-            right: 1rem;
+            right: 1.5rem;
             cursor: pointer;
-            font-size: 1.5rem;
+            font-size: 1.8rem;
+            color: #888;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f8f9fa;
+        }
+
+        .close-modal:hover {
+            color: #dc3545;
+            background: #fff5f5;
         }
 
         .class-tag {
@@ -106,28 +120,6 @@
 
         .tab-content.active {
             display: block;
-        }
-
-        .sidebar-menu {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-        }
-
-        .sidebar-menu li a {
-            display: flex;
-            align-items: center;
-            padding: 1rem 2rem;
-            color: var(--text-dark);
-            font-weight: 500;
-            transition: all var(--transition-fast);
-        }
-
-        .sidebar-menu li a:hover,
-        .sidebar-menu li a.active {
-            background: var(--secondary-blue);
-            color: var(--primary-blue);
-            border-left: 4px solid var(--primary-blue);
         }
 
         .sidebar-icon {
@@ -272,24 +264,29 @@
 
     <!-- Header Navigation -->
     <header class="header">
-        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
-            <a href="index.html" class="logo">
-                <div class="logo-icon">E</div>
-                EduPortal
-            </a>
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">E</div>
+                    <span>EduPortal</span>
+                </a>
+            </div>
 
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span id="principalNavName" style="font-weight: 500;">Chargement...</span>
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Chargement...</span>
 
                 <!-- Profile Image Upload Form -->
                 <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;">
                 <img id="principalProfileImg"
                     src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
                     alt="Profile"
-                    style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 2px solid transparent; transition: border 0.2s;"
-                    title="Cliquez pour changer de photo"
-                    onmouseover="this.style.border='2px solid var(--primary-blue)'"
-                    onmouseout="this.style.border='2px solid transparent'">
+                    style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; cursor: pointer;"
+                    title="Cliquez pour changer de photo">
 
                 <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
             </div>
@@ -301,18 +298,24 @@
         <aside class="sidebar">
             <ul class="sidebar-menu">
                 <li><a href="dashboard.html" class="active"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
-                <li id="menu-teachers" style="display: none;"><a href="teachers.html"><span
-                            class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
-                <li id="menu-students" style="display: none;"><a href="students.html"><span
-                            class="sidebar-icon">🎓</span> Élèves</a></li>
-                <li id="menu-subjects" style="display: none;"><a href="subjects.html"><span
-                            class="sidebar-icon">📚</span> Matières</a></li>
-                <li id="menu-grades" style="display: none;"><a href="grades.html"><span class="sidebar-icon">📝</span>
-                        Saisie des Notes</a></li>
-                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes &
-                        Bulletins</a></li>
-                <li id="menu-settings" style="display: none;"><a href="#" onclick="openSettingsModal()"><span
-                            class="sidebar-icon">⚙️</span> Paramètres</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
             </ul>
         </aside>
 
@@ -369,54 +372,6 @@
         </main>
     </div>
 
-    <!-- Settings Modal (Class & Subject Management) -->
-    <div id="settingsModal" class="modal">
-        <div class="modal-content" style="width: 550px;">
-            <span class="close-modal" onclick="closeSettingsModal()">&times;</span>
-            <h2 style="margin-bottom: 0.5rem; font-size: 1.3rem;">Configuration de l'Établissement</h2>
-            <p style="font-size: 0.9rem; color: #666; margin-bottom: 1.5rem;">Gérez la structure et le programme de
-                votre école.</p>
-
-            <div class="modal-tabs">
-                <div class="modal-tab active" onclick="switchTab('classes')">Classes</div>
-                <div class="modal-tab" onclick="switchTab('subjects')">Matières</div>
-            </div>
-
-            <!-- Tab: Classes -->
-            <div id="tab-classes" class="tab-content active">
-                <div id="currentClassesList"
-                    style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
-                    <!-- Liste des classes -->
-                </div>
-                <div class="form-group">
-                    <label>Ajouter une nouvelle classe</label>
-                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                        <input type="text" id="newClassName" class="form-control" placeholder="ex: 10ème A">
-                        <button class="btn btn-primary" onclick="addClass()">Ajouter</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Tab: Subjects -->
-            <div id="tab-subjects" class="tab-content">
-                <div id="currentSubjectsList"
-                    style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 250px; overflow-y: auto; padding-right: 5px;">
-                    <!-- Liste des matières -->
-                </div>
-                <div class="form-group">
-                    <label>Ajouter une nouvelle matière</label>
-                    <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
-                        <input type="text" id="newSubjectName" class="form-control" placeholder="ex: Physique-Chimie">
-                        <button class="btn btn-primary" onclick="addSubject()">Ajouter</button>
-                    </div>
-                </div>
-            </div>
-
-            <button class="btn btn-primary" style="width: 100%; margin-top: 2rem;" onclick="saveSettings()">Enregistrer
-                les modifications</button>
-        </div>
-    </div>
-
     <script>
         // Initialization script for the Dashboard (Principal or Teacher)
         document.addEventListener('DOMContentLoaded', () => {
@@ -451,8 +406,9 @@
             // --- Fetch and Display Stats ---
             async function fetchStats() {
                 try {
+                    const schoolId = sessionStorage.getItem('current_school_id');
                     const [tRes, sRes] = await Promise.all([
-                        fetch('/api/teachers'),
+                        fetch(`/api/teachers${schoolId ? '?schoolId=' + schoolId : ''}`),
                         fetch('/api/students')
                     ]);
                     const teachers = await tRes.json();
@@ -472,7 +428,9 @@
 
             if (userRole === 'teacher') {
                 if (document.getElementById('menu-grades')) document.getElementById('menu-grades').style.display = 'block';
+                if (document.getElementById('menu-settings')) document.getElementById('menu-settings').style.display = 'block';
                 if (document.getElementById('menu-bulletins')) document.getElementById('menu-bulletins').style.display = 'none'; // Teachers don't see bulletins view, only grades entry
+                if (document.getElementById('menu-attendance')) document.getElementById('menu-attendance').style.display = 'block';
                 if (document.getElementById('card-teachers')) document.getElementById('card-teachers').style.display = 'none';
                 if (document.getElementById('card-bulletins')) document.getElementById('card-bulletins').style.display = 'none';
             } else if (userRole === 'principal') {
@@ -482,6 +440,7 @@
                 if (document.getElementById('menu-settings')) document.getElementById('menu-settings').style.display = 'block';
                 if (document.getElementById('menu-grades')) document.getElementById('menu-grades').style.display = 'none';
                 if (document.getElementById('menu-bulletins')) document.getElementById('menu-bulletins').style.display = 'block';
+                if (document.getElementById('menu-attendance')) document.getElementById('menu-attendance').style.display = 'block';
                 if (document.getElementById('btn-create-class')) document.getElementById('btn-create-class').style.display = 'flex';
                 if (document.getElementById('btn-new-announcement')) document.getElementById('btn-new-announcement').style.display = 'block';
                 if (document.getElementById('card-teachers')) document.getElementById('card-teachers').style.display = 'flex';
@@ -506,31 +465,7 @@
                 });
             }
 
-            // --- Settings Modal Logic ---
-            let localClasses = [];
-            let localSubjects = [];
-            try {
-                localClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]') || [];
-                localSubjects = JSON.parse(sessionStorage.getItem('school_subjects') || '[]') || [];
-            } catch (e) {
-                localClasses = [];
-                localSubjects = [];
-            }
-
-            window.switchTab = function (tab) {
-                document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-
-                event.target.classList.add('active');
-                document.getElementById(`tab-${tab}`).classList.add('active');
-            }
-
-            window.openSettingsModal = function () {
-                if (sessionStorage.getItem('user_role') !== 'principal') return;
-                renderClassTags();
-                renderSubjectTags();
-                document.getElementById('settingsModal').style.display = 'flex';
-            }
+            // Modal logic is now handled by script.js
 
             window.closeSettingsModal = function () {
                 document.getElementById('settingsModal').style.display = 'none';

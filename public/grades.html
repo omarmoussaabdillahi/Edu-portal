@@ -10,10 +10,6 @@
     <style>
         body { background-color: var(--off-white); }
         .dashboard-layout { display: flex; min-height: 100vh; padding-top: 80px; }
-        .sidebar { width: 250px; background: var(--white); border-right: 1px solid var(--border-color); padding: 2rem 0; position: fixed; height: calc(100vh - 80px); overflow-y: auto; }
-        .sidebar-menu { list-style: none; padding: 0; margin: 0; }
-        .sidebar-menu li a { display: flex; align-items: center; padding: 1rem 2rem; color: var(--text-dark); font-weight: 500; transition: all var(--transition-fast); }
-        .sidebar-menu li a:hover, .sidebar-menu li a.active { background: var(--secondary-blue); color: var(--primary-blue); border-left: 4px solid var(--primary-blue); }
         .sidebar-icon { margin-right: 1rem; font-size: 1.2rem; }
         .main-content { flex: 1; margin-left: 250px; padding: 2rem; }
         .admin-section { background: var(--white); padding: 2rem; border-radius: var(--radius-lg); box-shadow: 0 4px 6px rgba(0,0,0,0.02); margin-bottom: 2rem; }
@@ -27,31 +23,86 @@
         .comment-input { width: 100%; padding: 0.4rem; border: 1px solid var(--border-color); border-radius: 4px; }
         .logout-btn { background: transparent; color: #dc3545; border: 1px solid #dc3545; }
         .btn-save { padding: 0.4rem 0.8rem; background: var(--primary-blue); color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+        
+        /* Modal Styles */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 2rem; border-radius: 12px; width: 450px; position: relative; }
+        .close-modal {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            cursor: pointer;
+            font-size: 1.8rem;
+            color: #888;
+            transition: color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f8f9fa;
+        }
+
+        .close-modal:hover {
+            color: #dc3545;
+            background: #fff5f5;
+        }
+        .modal-tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 1.5rem; }
+        .modal-tab { padding: 0.8rem 1.5rem; cursor: pointer; font-weight: 600; color: #666; transition: all 0.2s; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+        .modal-tab.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        .password-toggle { position: absolute; right: 10px; background: none; border: none; cursor: pointer; font-size: 1.2rem; padding: 0; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 500; font-size: 0.9rem; }
     </style>
 </head>
 <body>
     <header class="header">
-        <div class="container navbar" style="max-width: 100%; padding: 0 2rem;">
-            <a href="index.html" class="logo">
-                <div class="logo-icon" style="background: var(--primary-blue);">E</div> EduPortal
-            </a>
-            <div style="display: flex; align-items: center; gap: 1rem;">
-                <span id="navInfo" style="font-weight: 500;">Enseignant</span>
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">E</div>
+                    <span>EduPortal</span>
+                </a>
+            </div>
+            
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Chargement...</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
                 <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
             </div>
         </div>
     </header>
-
     <div class="dashboard-layout">
         <aside class="sidebar">
             <ul class="sidebar-menu">
                 <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
-                <li id="menu-teachers" style="display: none;"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
-                <li id="menu-students" style="display: none;"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
-                <li id="menu-subjects" style="display: none;"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
                 <li id="menu-grades"><a href="grades.html" class="active"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
                 <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
-                <li id="menu-settings" style="display: none;"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
             </ul>
         </aside>
 
@@ -115,33 +166,85 @@
             if (!session) return;
             const { userRole, currentName } = session;
             
-            document.getElementById('navInfo').textContent = `${currentName} - Professeur`;
+            const navNameElem = document.getElementById('principalNavName');
+            if (navNameElem) navNameElem.textContent = `${currentName} - Professeur`;
+            
+            const profileImgElem = document.getElementById('principalProfileImg');
+            const savedPhotoUrl = sessionStorage.getItem('principal_profile_photo');
+            if (savedPhotoUrl && profileImgElem) {
+                profileImgElem.src = savedPhotoUrl;
+            }
 
             if (userRole === 'teacher') {
                 if (document.getElementById('menu-grades')) document.getElementById('menu-grades').style.display = 'block';
-                // Everything else is hidden by default
+                if (document.getElementById('menu-settings')) document.getElementById('menu-settings').style.display = 'block';
             }
 
-            // Populate class filter from system configuration
-            const schoolClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+            // Sync profile to get latest assignments (classes/subjects) from Principal
+            const teacherId = sessionStorage.getItem('current_teacher_id');
             const filterClass = document.getElementById('filterClass');
-            if (filterClass) {
-                filterClass.innerHTML = '';
-                schoolClasses.forEach(cls => {
-                    const opt = document.createElement('option');
-                    opt.value = cls;
-                    opt.textContent = cls;
-                    filterClass.appendChild(opt);
-                });
+            const subjectSelect = document.getElementById('filterSubject');
+
+            async function syncProfile() {
+                if (!teacherId) return;
+                try {
+                    const res = await fetch(`/api/teachers/${teacherId}`);
+                    if (!res.ok) throw new Error("Erreur de synchronisation");
+                    const teacher = await res.json();
+                    
+                    if (teacher) {
+                        // 1. Populate Classes
+                        const classes = teacher.classes || [];
+                        filterClass.innerHTML = '';
+                        if (classes.length === 0) {
+                            filterClass.innerHTML = '<option value="" disabled selected>Aucune classe assignée</option>';
+                            alert("Attention : Aucune classe ne vous a été assignée par le principal. Veuillez le contacter.");
+                        } else {
+                            classes.forEach(cls => {
+                                const opt = document.createElement('option');
+                                opt.value = cls; opt.textContent = cls;
+                                filterClass.appendChild(opt);
+                            });
+                        }
+
+                        // 2. Populate Subjects
+                        const subjects = teacher.subjects || [];
+                        subjectSelect.innerHTML = '';
+                        subjects.forEach(sub => {
+                            const opt = document.createElement('option');
+                            opt.value = sub; opt.textContent = sub;
+                            subjectSelect.appendChild(opt);
+                        });
+
+                        // 3. Keep session up to date
+                        sessionStorage.setItem('teacher_classes', JSON.stringify(classes));
+                        sessionStorage.setItem('teacher_subjects', JSON.stringify(subjects));
+                    }
+                } catch (err) {
+                    console.error("Sync failed, falling back to session data:", err);
+                    // Fallback to session data if offline or error
+                    const fallbackClasses = JSON.parse(sessionStorage.getItem('teacher_classes') || '[]');
+                    const fallbackSubjects = JSON.parse(sessionStorage.getItem('teacher_subjects') || '[]');
+                    
+                    filterClass.innerHTML = '';
+                    fallbackClasses.forEach(cls => {
+                        const opt = document.createElement('option'); opt.value = cls; opt.textContent = cls;
+                        filterClass.appendChild(opt);
+                    });
+
+                    subjectSelect.innerHTML = '';
+                    fallbackSubjects.forEach(sub => {
+                        const opt = document.createElement('option'); opt.value = sub; opt.textContent = sub;
+                        subjectSelect.appendChild(opt);
+                    });
+                }
             }
 
-            const subjectSelect = document.getElementById('filterSubject');
-            let subjects = [];
-            try { subjects = JSON.parse(sessionStorage.getItem('teacher_subjects') || "[]"); } catch(e) {}
-            subjects.forEach(sub => {
-                const opt = document.createElement('option'); opt.value = sub; opt.textContent = sub;
-                subjectSelect.appendChild(opt);
-            });
+            // Execute sync before loading students
+            await syncProfile();
+
+            // Show Settings Menu for Teachers
+            if (document.getElementById('menu-settings')) document.getElementById('menu-settings').style.display = 'block';
 
             const API_URL = '/api/students';
             let studentsList = [];
@@ -233,7 +336,7 @@
                     d5: document.getElementById(`d5-${id}`).value || null,
                     average: document.getElementById(`avg-${id}`).textContent === "-" ? null : document.getElementById(`avg-${id}`).textContent,
                     comment: document.getElementById(`com-${id}`).value,
-                    teacherId: sessionStorage.getItem('current_logged_in_teacher_id') || null
+                    teacherId: sessionStorage.getItem('current_teacher_id') || null
                 };
 
                 try {

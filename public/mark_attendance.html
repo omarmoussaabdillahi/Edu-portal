@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enregistrer Absence - EduPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/script.js"></script>
+    <style>
+        body { background-color: var(--off-white); }
+        .main-content { flex: 1; margin-left: 250px; padding: 2rem; }
+        
+        .page-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; font-weight: 700; color: var(--text-dark); }
+        .page-header .icon { font-size: 2rem; }
+
+        .card { background: var(--white); padding: 1.5rem; border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid var(--border-color); margin-bottom: 2rem; }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid #f0f0f0; }
+        .card-header h2 { font-size: 1.2rem; color: var(--primary-blue); }
+
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        .form-group label { font-weight: 600; font-size: 0.9rem; }
+        .form-control { padding: 0.8rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.95rem; }
+
+        .attendance-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .attendance-table th, .attendance-table td { padding: 1rem; text-align: left; border-bottom: 1px solid #f0f0f0; }
+        .attendance-table th { background: #f8f9fa; font-weight: 700; color: var(--text-dark); text-transform: uppercase; font-size: 0.8rem; }
+        
+        .switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-blue); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        .status-badge { padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+        .status-present { background: #e6fffa; color: #2c7a7b; }
+        .status-absent { background: #fff5f5; color: #c53030; }
+
+        .btn-save { background: var(--primary-blue); color: white; padding: 0.8rem 2rem; border-radius: 8px; font-weight: 600; cursor: pointer; border: none; transition: opacity 0.2s; }
+        .btn-save:hover { opacity: 0.9; }
+
+        .absence-period-card { background: var(--white); border-radius: var(--radius-lg); box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid var(--border-color); margin-bottom: 2rem; overflow: hidden; }
+        .absence-header { background: #e2e8f0; padding: 0.8rem 1.5rem; display: flex; align-items: center; gap: 0.8rem; color: #4a5568; font-weight: 600; }
+        .absence-body { padding: 1.5rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+        @media (max-width: 768px) { .absence-body { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container navbar">
+            <div style="display: flex; align-items: center;">
+                <div class="menu-toggle" onclick="toggleSidebar()"><span></span><span></span><span></span></div>
+                <a href="index.html" class="logo"><div class="logo-icon">E</div><span>EduPortal</span></a>
+            </div>
+            <div class="nav-user-section">
+                <span id="principalNavName" class="nav-user-name">Chargement...</span>
+                <img id="principalProfileImg" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                <button onclick="logout()" class="btn logout-btn" style="padding: 0.4rem 1rem;">Déconnexion</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html"><span class="sidebar-icon">📊</span> Vue d'ensemble</a></li>
+                <li id="menu-teachers"><a href="teachers.html"><span class="sidebar-icon">👨‍🏫</span> Enseignants</a></li>
+                <li id="menu-students"><a href="students.html"><span class="sidebar-icon">🎓</span> Élèves</a></li>
+                <li id="menu-subjects"><a href="subjects.html"><span class="sidebar-icon">📚</span> Matières</a></li>
+                <li id="menu-staff"><a href="staff.html"><span class="sidebar-icon">👥</span> Personnel admin</a></li>
+                <li id="menu-grades"><a href="grades.html"><span class="sidebar-icon">📝</span> Saisie des Notes</a></li>
+                <li id="menu-bulletins"><a href="bulletins.html"><span class="sidebar-icon">📝</span> Notes & Bulletins</a></li>
+                <li id="menu-attendance"><a href="attendance.html"><span class="sidebar-icon">📋</span> Liste d'appel</a></li>
+                <li id="menu-absences" class="has-submenu open">
+                    <a href="#" onclick="toggleSubmenu(event, 'menu-absences')">
+                        <span class="sidebar-icon">📅</span> Gestion des absences
+                    </a>
+                    <ul class="submenu">
+                        <li><a href="mark_attendance.html" class="active"><span>➕</span> Enregistrer</a></li>
+                        <li><a href="absence_list.html"><span>📜</span> Liste</a></li>
+                        <li><a href="absence_stats.html"><span>📊</span> Statistique</a></li>
+                    </ul>
+                </li>
+                <li id="menu-settings"><a href="#" onclick="openSettingsModal()"><span class="sidebar-icon">⚙️</span> Paramètres</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div class="page-header">
+                <span class="icon">➕</span>
+                <h1>Enregistrer Absence</h1>
+            </div>
+
+            <div class="card">
+                <div class="filter-grid">
+                    <div class="form-group">
+                        <label for="classSelect">Classe</label>
+                        <select id="classSelect" class="form-control">
+                            <option value="">Sélectionner une classe...</option>
+                            <!-- Options will be populated -->
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <button onclick="loadStudents()" class="btn btn-primary" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                            <i class="fas fa-sync-alt"></i> Afficher la liste des élèves
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="absencePeriodCard" class="absence-period-card" style="display: none;">
+                <div class="absence-header">
+                    <span>🕒</span> Période d'absence
+                </div>
+                <div class="absence-body">
+                    <div class="form-group">
+                        <label>Date de début</label>
+                        <input type="date" id="startDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Heure de début</label>
+                        <input type="time" id="startTime" class="form-control" value="08:00">
+                    </div>
+                    <div class="form-group">
+                        <label>Date de fin</label>
+                        <input type="date" id="endDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Heure de fin</label>
+                        <input type="time" id="endTime" class="form-control" value="12:00">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" id="studentsCard" style="display: none;">
+                <div class="card-header">
+                    <h2 id="classNameTitle">Liste des élèves - </h2>
+                    <div class="status-badge" style="background: #edf2f7; color: #4a5568;" id="studentCounter">0 élève(s)</div>
+                </div>
+                <div class="table-responsive">
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Nom de l'élève</th>
+                                <th style="text-align: center;">Présence</th>
+                                <th>Statut</th>
+                                <th>Commentaire (Optionnel)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsBody">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 2rem; display: flex; justify-content: flex-end;">
+                    <button class="btn-save" onclick="saveAttendance()">Enregistrer l'appel</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const session = window.checkSession();
+            if(!session) return;
+            const { currentName, userRole } = session;
+
+            document.getElementById('principalNavName').textContent = currentName;
+            
+            const today = new Date().toISOString().split('T')[0];
+            if(document.getElementById('startDate')) document.getElementById('startDate').value = today;
+            if(document.getElementById('endDate')) document.getElementById('endDate').value = today;
+
+            const schoolClasses = JSON.parse(sessionStorage.getItem('school_classes') || '[]');
+            const select = document.getElementById('classSelect');
+            schoolClasses.forEach(cls => {
+                const opt = document.createElement('option');
+                opt.value = cls;
+                opt.textContent = cls;
+                select.appendChild(opt);
+            });
+        });
+
+        async function loadStudents() {
+            const className = document.getElementById('classSelect').value;
+            if(!className) {
+                document.getElementById('studentsCard').style.display = 'none';
+                document.getElementById('absencePeriodCard').style.display = 'none';
+                return;
+            }
+
+            document.getElementById('classNameTitle').textContent = `Liste des élèves - ${className}`;
+            const studentsCard = document.getElementById('studentsCard');
+            const absenceCard = document.getElementById('absencePeriodCard');
+            const studentsBody = document.getElementById('studentsBody');
+            const schoolId = sessionStorage.getItem('current_school_id');
+
+            try {
+                const response = await fetch(`/api/students?schoolId=${schoolId}&className=${encodeURIComponent(className)}`);
+                const students = await response.json();
+                
+                if(students.length === 0) {
+                    studentsBody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Aucun élève trouvé dans cette classe.</td></tr>';
+                    document.getElementById('studentCounter').textContent = `0 élève(s)`;
+                    studentsCard.style.display = 'block'; // Still show card, but with no students message
+                    absenceCard.style.display = 'block';
+                    return;
+                }
+
+                document.getElementById('studentCounter').textContent = `${students.length} élève(s)`;
+                studentsBody.innerHTML = '';
+                
+                students.forEach(s => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><strong>${s.name.toUpperCase()}</strong></td>
+                        <td style="text-align: center;">
+                            <label class="switch">
+                                <input type="checkbox" checked data-id="${s._id}" onchange="updateStatus(this, '${s._id}')">
+                                <span class="slider"></span>
+                            </label>
+                        </td>
+                        <td><span id="status-${s._id}" class="status-badge status-present">Présent</span></td>
+                        <td><input type="text" class="form-control" style="padding: 0.4rem;" placeholder="Raison..."></td>
+                    `;
+                    studentsBody.appendChild(tr);
+                });
+                studentsCard.style.display = 'block';
+                absenceCard.style.display = 'block';
+            } catch (err) { console.error(err); }
+        }
+
+        function updateStatus(checkbox, studentId) {
+            const statusLabel = document.getElementById(`status-${studentId}`);
+            if(checkbox.checked) {
+                statusLabel.textContent = 'Présent';
+                statusLabel.className = 'status-badge status-present';
+            } else {
+                statusLabel.textContent = 'Absent';
+                statusLabel.className = 'status-badge status-absent';
+            }
+        }
+
+        async function saveAttendance() {
+            const className = document.getElementById('classSelect').value;
+            const startDate = document.getElementById('startDate').value;
+            const startTime = document.getElementById('startTime').value;
+            const endDate = document.getElementById('endDate').value;
+            const endTime = document.getElementById('endTime').value;
+            const schoolId = sessionStorage.getItem('current_school_id') || '507f1f77bcf86cd799439011';
+            const recorderId = sessionStorage.getItem('current_user_id') || sessionStorage.getItem('current_teacher_id') || schoolId;
+
+            if(!className || !startDate || !endDate) {
+                alert("Veuillez remplir toutes les informations de la période.");
+                return;
+            }
+
+            const rows = document.querySelectorAll('#studentsBody tr');
+            const absencesToSave = [];
+
+            rows.forEach(row => {
+                const checkbox = row.querySelector('input[type="checkbox"]');
+                if(!checkbox.checked) {
+                    const studentId = checkbox.dataset.id;
+                    const comment = row.querySelector('input[type="text"]').value;
+                    
+                    absencesToSave.push({
+                        studentId,
+                        schoolId,
+                        class: className,
+                        startDate,
+                        startTime,
+                        endDate,
+                        endTime,
+                        status: 'Absent',
+                        comment,
+                        recordedBy: recorderId
+                    });
+                }
+            });
+
+            if(absencesToSave.length === 0) {
+                alert("Aucun élève marqué absent. Appel enregistré (tous présents).");
+                location.reload();
+                return;
+            }
+
+            try {
+                const results = await Promise.all(absencesToSave.map(abs => 
+                    fetch('/api/absences', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(abs)
+                    })
+                ));
+
+                const allOk = results.every(res => res.ok);
+                if(allOk) {
+                    alert(`${absencesToSave.length} absence(s) enregistrée(s) avec succès !`);
+                    location.href = 'absence_list.html';
+                } else {
+                    const errorDetails = await Promise.all(results.filter(res => !res.ok).map(res => res.json()));
+                    const errorMsg = errorDetails[0]?.message || "Erreur inconnue";
+                    alert(`Erreur lors de l'enregistrement: ${errorMsg}`);
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Erreur de connexion au serveur.");
+            }
+        }
+    </script>
+</body>
+</html>
